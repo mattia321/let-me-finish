@@ -1,0 +1,30 @@
+# data, weights and outputs stay local
+data/*
+!data/README.md
+models/
+runs/
+cache/
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.safetensors
+# secrets and local settings
+.env
+.env.*
+*.local.*
+.claude/settings.local.json
+# python and tooling
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+node_modules/
+.DS_Store
+Thumbs.db
