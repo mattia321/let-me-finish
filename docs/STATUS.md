@@ -8,7 +8,7 @@ Shared file. **Edit only your own rows**, pull right before and push right after
 ## Now
 | Person | Working on | Since | Blocked by |
 |---|---|---|---|
-| Mattia | Repo set-up, then Day 1 test | Dec 20 | — |
+| Mattia | Audio download, pause finder, timer and Smart Turn baselines (plan: branch `mattia/plan`) | Dec 22 | — |
 | Lars | — | — | — |
 
 ## Ownership (one owner per area; to be agreed by both, then fill in)
@@ -27,10 +27,10 @@ Status: `todo`, `doing`, `done`, `blocked`. Add tasks as new rows; change only r
 | # | Task | Owner | Status | Notes |
 |---|---|---|---|---|
 | 1 | Agree the ownership table and who has which machine/GPU | both | todo | |
-| 2 | Run the SEP-28k download script; count episodes and block-labelled clips | TBD | todo | Day 1 test |
-| 3 | Measure how often a 0.7 s timeout and Smart Turn cut off real blocks | TBD | todo | Day 1 test |
-| 4 | Logistic regression on Whisper-tiny features vs. silence length alone, on real pauses | TBD | todo | Day 1 go/no-go |
-| 5 | Verify the claims listed in OVERVIEW.md (Apple figure, prevalence, licenses) | TBD | todo | Sources into data/README.md and the README |
+| 2 | Run the SEP-28k download script; count episodes and block-labelled clips | Mattia | doing | 208 of 385 episodes answer, about 2,130 block clips |
+| 3 | Measure how often a 0.7 s timeout and Smart Turn cut off real blocks | Mattia | doing | Check 1, Tue 21:00 |
+| 4 | Logistic regression on Whisper-tiny features vs. silence length alone, on real pauses | Mattia | todo | Check 2, Wed 15:00 |
+| 5 | Verify the claims listed in OVERVIEW.md (Apple figure, prevalence, licenses) | Mattia | doing | Sources into data/README.md and the README |
 | 6 | Decide the training data (real SEP-28k pauses, spliced LibriSpeech, or both) | both | todo | Write a decision file |
 | 7 | Decide whether to ask people who stutter to record commands (consent form first) | both | todo | |
 | 8 | Decide the demo stack | both | todo | |
