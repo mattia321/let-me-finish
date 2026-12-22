@@ -5,13 +5,15 @@ Nothing in `data/` except this file is committed. Each person keeps the actual f
 
 | Name | What for | Source | License | Verified by / date |
 |---|---|---|---|---|
-| SEP-28k | Real stuttered speech, block labels (3 s clips) | https://github.com/apple/ml-stuttering-events-dataset | ? (possibly CC BY-NC) | |
-| SEP-28k-Extended | Speaker-exclusive splits | https://github.com/th-nuernberg/ml-stuttering-events-dataset-extended | ? | |
-| LibriSpeech | Fluent speech, pause and end-of-utterance labels | https://www.openslr.org/12 | CC BY 4.0 (check) | |
-| FluencyBank / LibriStutter | Possible second test source | TalkBank / ? | ? | |
-| Whisper-tiny | Frozen speech encoder | https://github.com/openai/whisper | MIT (check) | |
-| Silero VAD | Voice activity detection, baseline | https://github.com/snakers4/silero-vad | MIT (check) | |
-| Smart Turn | Endpointing baseline | ? | ? | |
+| SEP-28k | Real stuttered speech, block labels (3 s clips) | https://github.com/apple/ml-stuttering-events-dataset | Labels CC BY-NC 4.0. **Audio belongs to the podcast owners**: local research use only, never republish | Claude for Mattia, 2026-12-22 (README) |
+| SEP-28k-Extended | Speaker names and splits | https://github.com/th-nuernberg/ml-stuttering-events-dataset-extended | CC BY-NC 4.0 | Claude for Mattia, 2026-12-22 (README) |
+| LibriSpeech | Not used in the current plan | https://www.openslr.org/12 | CC BY 4.0 | Claude for Mattia, 2026-12-22 (OpenSLR page) |
+| FluencyBank / LibriStutter | Dropped: FluencyBank needs a faculty advisor, LibriStutter is synthetic | https://talkbank.org/0share/rules.html | not used | 2026-12-22 |
+| Whisper-tiny | Frozen speech encoder | https://github.com/openai/whisper, https://huggingface.co/openai/whisper-tiny | MIT (GitHub), Apache-2.0 (Hugging Face copy) | Claude for Mattia, 2026-12-22 |
+| Silero VAD | Voice activity detection, baseline | https://github.com/snakers4/silero-vad | MIT | Claude for Mattia, 2026-12-22 (repo license) |
+| Smart Turn v3.2 | Endpointing baseline | https://github.com/pipecat-ai/smart-turn, https://huggingface.co/pipecat-ai/smart-turn-v3 | BSD-2-Clause | Claude for Mattia, 2026-12-22 (repo license) |
+| Smart Turn data v3.2 | Extra finished / not finished examples (English part) | https://huggingface.co/datasets/pipecat-ai/smart-turn-data-v3.2-train | CC BY 4.0 | Claude for Mattia, 2026-12-22 (dataset card) |
+| pyannote speaker-diarization-3.1 | Finding speaker changes | https://huggingface.co/pyannote/speaker-diarization-3.1 | MIT, gated: a person must accept the terms | Claude for Mattia, 2026-12-22 (model card) |
 
 ## Folder layout (local, ignored by git)
 ```
