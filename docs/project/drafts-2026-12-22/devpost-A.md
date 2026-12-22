@@ -8,12 +8,23 @@ Claim status is in [claims-check.md](claims-check.md).
 **Tagline:** A turn detector made to wait through a stuttering block.
 
 ## Inspiration
-Many voice assistants decide you are done after a stretch of silence. Some people who stutter have blocks, where the
-sound stops for a moment in the middle of speaking. A timer can take that for the end and reply too early.
+Some voice systems can end your turn after a set stretch of silence. OpenAI's Realtime API, for example, has a
+silence setting with a default of 500 ms, next to a mode that is not based on fixed silence
+([API reference](https://developers.openai.com/api/reference/resources/realtime/client-events.md)). Some people who
+stutter have blocks, where the sound stops for a moment in the middle of speaking. A timer can take that for the end.
 
-Apple researchers studied this (Lea et al., 2023, https://arxiv.org/abs/2302.09044). In their study, on average 23.8%
-of utterances were cut off, and for 7 of 41 participants it was more than half. A longer timer helps, but everyone
-then waits longer. We wanted to wait only when waiting is needed.
+Researchers at Apple studied this ([Lea et al., 2023](https://arxiv.org/pdf/2302.09044)) with 41 people with moderate
+or severe stuttering. A baseline endpointer trained on general speech cut off on average 23.8% of each person's
+utterances, and more than half for 7 of them.
+
+## What came before, and what is different here
+The same authors already tuned the endpointer for people who stutter. Cut-offs fell from 23.8% at a 450 ms median
+delay to 4.9% at 1,670 ms, 2.5% at 2,190 ms and 0.8% at 3,100 ms. That is the most important work before ours. It
+shows the problem can be reduced, and that the price was a longer wait.
+
+We are after fewer cut-offs while the wait stays short. [WHETHER WE REACHED THIS, test set] We use public data, our
+code can be rerun, and we compare with an open turn detector. Our figures cannot be set directly beside theirs,
+because the speech, the systems and the measures differ.
 
 [WHY WE CARE: one or two true sentences from Mattia and Lars]
 
@@ -40,8 +51,9 @@ Gain over Smart Turn: [GAIN AND 95% INTERVAL, test set], from [NUMBER OF BLOCKS 
 - Silero VAD finds the silences. Whisper-tiny, frozen, turns the last 8 seconds of audio into features.
 - [FINAL MODEL HEAD AND INPUTS. Today it is a logistic regression.]
 - We compare against a silence timer and Smart Turn, and we split speakers between training and testing.
-- Smart Turn is itself Whisper-tiny with a small classifier, so our architecture is not new. What we add is training
-  and measuring on stuttered speech.
+- Smart Turn v3.2 itself uses a Whisper Tiny encoder
+  ([benchmark page](https://huggingface.co/pipecat-ai/smart-turn-v3/blob/main/benchmarks/smart-turn-v3.2-cpu.md)), so
+  our architecture is not new. What we work on is training and measuring on stuttered speech.
 
 Early check, on training and validation speakers, not the test set: AUC 0.768 for our quick model against 0.705 for
 Smart Turn ([check 2](../../experiments/2026-12-22-2210-mattia-check2-features.md)). A control that hears only the
@@ -62,7 +74,7 @@ silence reached 0.610 in the same check. [WHAT EXPLAINED THE CONTROL, and the co
 Smart Turn already does far better than a 0.7 s timer on block pauses: it ended the turn in 15.1% of them when asked
 once at 0.2 s, against 68.1% for the timer
 ([check 1](../../experiments/2026-12-22-1044-mattia-check1-baselines.md)). It did not do worse on blocks than on
-natural pauses. So the room left to improve is smaller than we first expected.
+natural pauses. So the room left to improve is smaller than we expected.
 
 Limits: [EAR CHECK RESULT]. Podcast talk is not the same as short commands to an assistant. [FAILURE CASES, test set]
 

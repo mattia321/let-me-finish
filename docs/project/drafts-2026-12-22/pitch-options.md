@@ -2,34 +2,55 @@
 
 Draft, 2026-12-22 (Claude Code for Mattia). **The decision belongs to Mattia and Lars.**
 
+## The prior work both versions must name
+- **[Lea et al., 2023](https://arxiv.org/pdf/2302.09044) (Apple)** already tuned an endpointer for people who stutter.
+  Utterances cut off went from 23.8% at 450 ms median delay to 4.9% at 1,670 ms, 2.5% at 2,190 ms and 0.8% at
+  3,100 ms (mean per participant; 41 people with moderate or severe stuttering). The fix exists. Its price is delay.
+- **[Musthafa and Mahapatra, 2025](https://par.nsf.gov/servlets/purl/10666387)** discuss these errors and propose
+  adaptive endpointing. **Our personal timer is not a new idea.**
+
+Our numbers cannot be set beside theirs: other speech, other systems, other measures.
+
 ## A: our model
-**Pitch:** Let Me Finish is a small detector that listens to the sound around a pause, so a voice assistant can wait
-through a stuttering block and still reply when you are done.
+**Pitch:** Apple showed that tuning for stuttering works, at the price of a longer wait; we are testing whether a small
+model on public data can cut off fewer blocks while the wait stays short.
+
+**Difference to Lea et al.:** our aim, not yet measured, is fewer cut-offs at a short delay (0.7 s median), tested on
+public data with code others can rerun, against an open turn detector.
 
 | | |
 |---|---|
 | Claim we can defend today | On 1,118 pauses from training and validation speakers, a quick model separated block pauses from *candidate* turn endings better than Smart Turn: AUC 0.768 against 0.705, gain +0.064 [+0.032, +0.099]. A control that hears only the silence reached 0.610, so we cannot yet say why. |
 | Evidence | [check 2](../../experiments/2026-12-22-2210-mattia-check2-features.md) |
-| What a sceptical judge attacks | 1. "Your control is above chance, so the model may read the recording." 2. "Your endings are guessed from speaker names." 3. "AUC is not fewer cut-offs." 4. "Against silence length alone, within one speaker or episode, the gain is unclear." |
-| Honest answer | All four are true today. Nobody has listened to a pause. No cut-off rate or reply delay exists on a test set. |
+| What a sceptical judge attacks | 1. "Apple already solved this." 2. "Your control is above chance, so the model may read the recording." 3. "Your endings are guessed from speaker names." 4. "AUC is not fewer cut-offs." 5. "Against silence length alone, within one speaker or episode, the gain is unclear." |
+| Honest answer | 1. They reduced cut-offs by waiting longer; we have not yet shown we can do better. 2 to 5 are true today. Nobody has listened to a pause. No cut-off rate or reply delay exists on a test set. |
 | Must be true by Thu Dec 24 evening | Control explained and near chance. Endings checked by ear, picked by the same rule as blocks. Test set labelled, frozen, hashed, run once. At a 0.7 s median delay, fewer cut-offs than Smart Turn with the 95% interval of the gain above zero. A page that works, and a clip we may show. |
 
-## B: benchmark and personal timer (Plan B)
-**Pitch:** We measured how often a silence timer and an open turn detector end your turn during a block, and we are
-building a timer that adapts to your own pauses.
+## B: a measurement others can rerun (Plan B)
+**Pitch:** We measure, on public stuttered speech and with code you can rerun, how often a silence timer and an open
+turn detector end your turn during a block.
+
+**Difference to Lea et al.:** they measured and tuned an endpointer in their own study; we measure an open detector
+anyone can download, on public data. This difference is real but narrow, and it holds only if a stranger can rebuild
+our numbers. B offers no better trade between cut-offs and delay.
+
+The personal timer is now an extra baseline, not part of the pitch.
 
 | | |
 |---|---|
 | Claim we can defend today | In block-labelled clips, a 0.7 s timer ended the turn in 68.1% [64.2, 71.5] of pauses. Smart Turn, asked once at 0.2 s, did so in 15.1% [11.8, 19.1]. Smart Turn was **not** worse on blocks than on natural pauses (16.8%). |
 | Evidence | [check 1](../../experiments/2026-12-22-1044-mattia-check1-baselines.md) |
-| What a sceptical judge attacks | 1. "Where is the AI you built?" 2. "Smart Turn already handles most of it." 3. "Two systems are not a benchmark of today's detectors." 4. "Are these pauses really blocks?" 5. "A personal timer needs history, and a new user has none." |
-| Honest answer | 1. The personal timer is simple, and we say so. It does not exist yet. 2. Yes, mostly, compared with a timer. 3. We name the two we tested. 4. Unknown until the ear check. 5. A new user gets the default timer. |
-| Must be true by Thu Dec 24 evening | Ear check done and reported. Test-speaker pauses hand-labelled and scored once. Reply delay on real endings measured, so systems are compared at equal speed. Personal timer built and tested, or removed from the pitch. A page and a clip. |
+| What a sceptical judge attacks | 1. "Apple measured this in 2023, with real users." 2. "Where is the AI you built?" 3. "Smart Turn already handles most of it." 4. "Two systems are not a benchmark." 5. "Adaptive endpointing has been proposed before." 6. "Are these pauses really blocks?" |
+| Honest answer | 1. Yes. Ours covers an open detector, and you can check it. 2. Very little. 3. Yes, mostly, compared with a timer. 4. We name the two we tested. 5. Yes, and we cite it. 6. Unknown until the ear check. |
+| Must be true by Thu Dec 24 evening | Ear check done and reported. Test-speaker pauses hand-labelled and scored once. Reply delay on real endings measured, so systems are compared at equal speed. A clean clone rebuilds the numbers. A page and a clip. |
 
-## Recommendation: prepare B as the default, keep A open until Wed Dec 23, 21:00
-Check 2 passes the limit written in [the plan](../PLAN.md), so by the letter it is "go". We still advise not writing
-the story around the model yet: the plan's own control is not met. B's numbers need no new model, and A can be added
-on top of B without throwing work away.
+## Recommendation: unchanged, with less confidence in B
+Prepare B as the default, and keep A open until Wed Dec 23, 21:00. Check 2 passes the limit written in
+[the plan](../PLAN.md), so by the letter it is "go", but the plan's own control is not met.
+
+The prior work makes B weaker: its timer is not new, and what is left is a small, checkable measurement. A is now the
+only route to a result that stands out, so spend Wednesday on testing A, not on polishing B's timer. B stays the
+default because it is what we can most likely deliver honestly, not because it would score higher.
 
 **What would change this to A:** all three, on hand-checked pauses, with the same picking rule for both classes and
 folds split by episode:
@@ -37,16 +58,17 @@ folds split by episode:
 2. the 95% interval of "model minus Smart Turn" stays above zero, **and**
 3. the ear check finds the "finished" pauses are mostly real endings (our proposed line: 70%; agree it before listening).
 
-Then the Dec 24 test still decides. If A's test gain is not clear, ship B.
+Then the Dec 24 test still decides. If A's test gain at a short delay is not clear, ship B.
 
 ## Scores (our own estimate, not a judge's)
-Assumes each version's Dec 24 list is met. Today both would score lower, above all on execution.
+Assumes each version's Dec 24 list is met. Today both would score lower, above all on execution. Innovation is lowered
+for the prior work: A from 7 to 6, B from 6 to 4.
 
 | Criterion | A | Why | B | Why |
 |---|---|---|---|---|
 | Real-world impact | 7 | Clear problem; no user voice yet. | 7 | Same problem; a measurement helps builders. |
 | Technical and AI | 7 | Own head on frozen Whisper, strong checks, but simple. | 5 | Careful evaluation, little AI of our own. |
-| Innovation | 7 | Stutter-aware endpointing; the architecture is not new. | 6 | Useful measurement; an adaptive timer is a modest idea. |
+| Innovation | 6 | Tuning for stuttering exists; a short-delay gain would add to it. | 4 | Measured and adaptive approaches exist; the open rerun is what is ours. |
 | Execution | 5 | Demo and test run are not built; most at risk. | 6 | Less to build. |
-| Presentation | 7 | Strong before-and-after moment, limits to explain. | 7 | Plain story, but the second system already does fairly well. |
-| **Mean** | **6.6** | | **6.2** | |
+| Presentation | 7 | Strong before-and-after moment, limits to explain. | 7 | Plain, honest story. |
+| **Mean** | **6.4** | | **5.8** | |

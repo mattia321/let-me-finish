@@ -8,22 +8,33 @@ Claim status is in [claims-check.md](claims-check.md).
 **Tagline:** How often does a voice system stop listening during a stuttering block? We measured it.
 
 ## Inspiration
-Many voice assistants decide you are done after a stretch of silence. Some people who stutter have blocks, where the
-sound stops for a moment in the middle of speaking. A timer can take that for the end and reply too early.
+Some voice systems can end your turn after a set stretch of silence. OpenAI's Realtime API, for example, has a
+silence setting with a default of 500 ms, next to a mode that is not based on fixed silence
+([API reference](https://developers.openai.com/api/reference/resources/realtime/client-events.md)). Some people who
+stutter have blocks, where the sound stops for a moment in the middle of speaking. A timer can take that for the end.
 
-Apple researchers studied this (Lea et al., 2023, https://arxiv.org/abs/2302.09044). In their study, on average 23.8%
-of utterances were cut off, and for 7 of 41 participants it was more than half. We wanted to know how open tools do
-today, on the same speech, side by side.
+Researchers at Apple studied this ([Lea et al., 2023](https://arxiv.org/pdf/2302.09044)) with 41 people with moderate
+or severe stuttering. A baseline endpointer trained on general speech cut off on average 23.8% of each person's
+utterances, and more than half for 7 of them.
+
+## What came before, and what is different here
+The same authors already tuned the endpointer for people who stutter. Cut-offs fell from 23.8% at a 450 ms median
+delay to 4.9% at 1,670 ms, 2.5% at 2,190 ms and 0.8% at 3,100 ms. Adaptive endpointing has also been proposed
+([Musthafa and Mahapatra, 2025](https://par.nsf.gov/servlets/purl/10666387)). We did not invent either idea.
+
+What we add is smaller: a measurement of an open turn detector that anyone can download, on public data, with code
+you can rerun. Our figures cannot be set directly beside Apple's, because the speech, the systems and the measures
+differ.
 
 [WHY WE CARE: one or two true sentences from Mattia and Lars]
 
 ## What it does
 - **A benchmark you can rebuild.** Code that finds silent pauses in public stuttered speech and checks when a system
   ends the turn. It covers two systems: a silence timer and Smart Turn v3.2.
-- **(TIMER) A timer that learns your pauses.** It sets how long to wait from your own earlier pauses. Until it has
-  heard you, it uses a default: [DEFAULT TIMER AND METHOD].
+- **(TIMER) A simple adaptive timer, as one more comparison.** It sets how long to wait from your own earlier pauses.
+  The idea is not new. Until it has heard you, it uses a default: [DEFAULT TIMER AND METHOD].
 
-First results, on training and validation speakers, silent pauses of at least 0.3 s
+Early results, on training and validation speakers, silent pauses of at least 0.3 s
 ([check 1](../../experiments/2026-12-22-1044-mattia-check1-baselines.md)):
 
 | Turn ended during the pause | In block clips (689 pauses, 93 speakers) | Natural pauses (394, 66 speakers) |
@@ -48,15 +59,18 @@ On test speakers, at a median reply delay of [MEDIAN DELAY, test set]:
 ## How we built it
 - SEP-28k: public podcast speech from people who stutter, with block labels from annotators.
 - Silero VAD finds the silences. Official test speakers are kept apart.
-- Smart Turn runs as published, at its default threshold. On 600 English samples of its public test data our setup
-  reached 95.2% accuracy, close to the published 94.26% on 7,820
-  ([check 1](../../experiments/2026-12-22-1044-mattia-check1-baselines.md)).
+- We run the published Smart Turn v3.2 model at its default threshold. On 600 English samples of its public test data
+  our setup reached 95.2% accuracy ([check 1](../../experiments/2026-12-22-1044-mattia-check1-baselines.md)). The
+  published figure is 94.26% on 7,820
+  ([benchmark page](https://huggingface.co/pipecat-ai/smart-turn-v3/blob/main/benchmarks/smart-turn-v3.2-cpu.md)).
+- We ask it after 0.2 s of silence. That wait is a default of Pipecat's voice detection, not of Smart Turn. Pipecat
+  also ends the turn after 3 s of silence. Our table shows the model's answer only, without that 3 s rule.
 - (TIMER) [HOW THE PERSONAL TIMER WORKS AND HOW IT WAS TUNED]
 
 ## Challenges we ran into
 - Many podcast episodes in the dataset are no longer online.
 - A block label covers a whole 3-second clip, not the exact pause.
-- We tried a small model of our own on Whisper-tiny features. It passed our first limit, but a control that hears only
+- We tried a small model of our own on Whisper-tiny features. It passed the limit we had set, but a control that hears only
   silence scored 0.610 where it should be near chance (0.5)
   ([check 2](../../experiments/2026-12-22-2210-mattia-check2-features.md)). So we do not build our claims on it.
   [OUTCOME OF LOOKING INTO THE CONTROL]
