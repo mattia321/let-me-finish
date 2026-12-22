@@ -72,12 +72,17 @@ On test speakers, at a median reply delay of [MEDIAN DELAY, test set]:
 - A block label covers a whole 3-second clip, not the exact pause.
 - We tried a small model of our own on Whisper-tiny features. It passed the limit we had set, but a control that hears only
   silence scored 0.610 where it should be near chance (0.5)
-  ([check 2](../../experiments/2026-12-22-2210-mattia-check2-features.md)). So we do not build our claims on it.
-  [OUTCOME OF LOOKING INTO THE CONTROL]
+  ([check 2](../../experiments/2026-12-22-2210-mattia-check2-features.md)).
+- So we tested our own result ([control tests](../../experiments/2026-12-22-2215-mattia-check2-control.md), exploratory). Simple numbers such as show,
+  clip position and noise reached 0.693 without using the speech. Comparing only pauses of the same show with a
+  similar noise floor, the model's gain over Smart Turn (+0.069) and over silence length (+0.111) had intervals that
+  include zero. Its score did add to silence length (0.681 to 0.783, gain +0.102 [+0.050, +0.152]) and beat the
+  silence-only control in every comparison. No label was checked by ear, and we do not know what the model uses.
+  So we do not build our claims on it.
 
 ## Accomplishments we're proud of
 - We wrote down our go or no-go limits before we saw the results.
-- We report what did not work.
+- We tested our own best result and publish what weakened it.
 - [HEADLINE RESULT, test set]
 
 ## What we learned

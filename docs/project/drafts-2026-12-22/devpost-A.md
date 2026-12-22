@@ -56,18 +56,27 @@ Gain over Smart Turn: [GAIN AND 95% INTERVAL, test set], from [NUMBER OF BLOCKS 
   our architecture is not new. What we work on is training and measuring on stuttered speech.
 
 Early check, on training and validation speakers, not the test set: AUC 0.768 for our quick model against 0.705 for
-Smart Turn ([check 2](../../experiments/2026-12-22-2210-mattia-check2-features.md)). A control that hears only the
-silence reached 0.610 in the same check. [WHAT EXPLAINED THE CONTROL, and the control's new value]
+Smart Turn ([check 2](../../experiments/2026-12-22-2210-mattia-check2-features.md)). We then tested that result
+([control tests](../../experiments/2026-12-22-2215-mattia-check2-control.md), exploratory):
+
+- The model's score adds to silence length: 0.681 to 0.783, gain +0.102 [+0.050, +0.152].
+- It beat a control that hears only the silence in every comparison.
+- Simple numbers alone (show, clip position, noise and so on) reached 0.693 without using the speech.
+- Comparing only pauses of the same show with a similar noise floor, the gain over Smart Turn (+0.069) and over
+  silence length (+0.111) had intervals that include zero.
+
+No label in these tests was checked by ear, and we do not know what the model uses. [SETTLING TEST RESULT]
 
 ## Challenges we ran into
 - Many podcast episodes in the dataset are no longer online.
 - A block label covers a whole 3-second clip, not the exact pause.
 - Real turn endings had to be found: [HOW ENDINGS WERE FINALLY FOUND].
-- Our silence-only control was not at chance. [OUTCOME]
+- Our silence-only control was not at chance, and simple numbers explained more than we liked.
 
 ## Accomplishments we're proud of
 - We wrote down our go or no-go limits before we saw the results.
 - We report the baselines next to our model, including where they do well.
+- We tested our own result and publish what weakened it.
 - [HEADLINE RESULT, test set]
 
 ## What we learned

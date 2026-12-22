@@ -20,15 +20,17 @@ public data with code others can rerun, against an open turn detector.
 
 | | |
 |---|---|
-| Claim we can defend today | On 1,118 pauses from training and validation speakers, a quick model separated block pauses from *candidate* turn endings better than Smart Turn: AUC 0.768 against 0.705, gain +0.064 [+0.032, +0.099]. A control that hears only the silence reached 0.610, so we cannot yet say why. |
-| Evidence | [check 2](../../experiments/2026-12-22-2210-mattia-check2-features.md) |
-| What a sceptical judge attacks | 1. "Apple already solved this." 2. "Your control is above chance, so the model may read the recording." 3. "Your endings are guessed from speaker names." 4. "AUC is not fewer cut-offs." 5. "Against silence length alone, within one speaker or episode, the gain is unclear." |
-| Honest answer | 1. They reduced cut-offs by waiting longer; we have not yet shown we can do better. 2 to 5 are true today. Nobody has listened to a pause. No cut-off rate or reply delay exists on a test set. |
-| Must be true by Thu Dec 24 evening | Control explained and near chance. Endings checked by ear, picked by the same rule as blocks. Test set labelled, frozen, hashed, run once. At a 0.7 s median delay, fewer cut-offs than Smart Turn with the 95% interval of the gain above zero. A page that works, and a clip we may show. |
+| Claim we can defend today | The model's score adds to silence length: AUC 0.681 to 0.783, gain +0.102 [+0.050, +0.152]. It beats the silence-only control in every comparison. These are exploratory tests, no label has been checked by ear, and what the model uses is not known. |
+| Evidence | [check 2](../../experiments/2026-12-22-2210-mattia-check2-features.md) (result and verdict unchanged), [control tests](../../experiments/2026-12-22-2215-mattia-check2-control.md) |
+| What a sceptical judge attacks | 1. "Apple already solved this." 2. "Simple numbers such as show, clip position and noise reach 0.693 without using the speech." 3. "Match on show and noise floor, and your gain over Smart Turn (+0.069) and over silence length (+0.111) has an interval that includes zero." 4. "Your endings are guessed from speaker names." 5. "AUC is not fewer cut-offs." |
+| Honest answer | 1. They reduced cut-offs by waiting longer; we have not shown we can do better. 2 to 5 are true. |
+| Must be true by Thu Dec 24 evening | Settling test (below) passed. Endings checked by ear, picked by the same rule as blocks. Test set labelled, frozen, hashed, run once. At a 0.7 s median delay, fewer cut-offs than Smart Turn with the 95% interval of the gain above zero. A page that works, and a clip we may show. |
 
 ## B: a measurement others can rerun (Plan B)
 **Pitch:** We measure, on public stuttered speech and with code you can rerun, how often a silence timer and an open
 turn detector end your turn during a block.
+
+We also tested our own model result, and we publish what weakened it.
 
 **Difference to Lea et al.:** they measured and tuned an endpointer in their own study; we measure an open detector
 anyone can download, on public data. This difference is real but narrow, and it holds only if a stranger can rebuild
@@ -44,30 +46,31 @@ The personal timer is now an extra baseline, not part of the pitch.
 | Honest answer | 1. Yes. Ours covers an open detector, and you can check it. 2. Very little. 3. Yes, mostly, compared with a timer. 4. We name the two we tested. 5. Yes, and we cite it. 6. Unknown until the ear check. |
 | Must be true by Thu Dec 24 evening | Ear check done and reported. Test-speaker pauses hand-labelled and scored once. Reply delay on real endings measured, so systems are compared at equal speed. A clean clone rebuilds the numbers. A page and a clip. |
 
-## Recommendation: unchanged, with less confidence in B
-Prepare B as the default, and keep A open until Wed Dec 23, 21:00. Check 2 passes the limit written in
-[the plan](../PLAN.md), so by the letter it is "go", but the plan's own control is not met.
+## Recommendation: B, more firmly than before
+**The evidence now supports A less.** The [control tests](../../experiments/2026-12-22-2215-mattia-check2-control.md) (exploratory) show that the model adds something
+to silence length, but not that it hears how speech stopped. That something could be who is talking, the kind of
+conversation or how the pauses were picked. After matching on show and noise floor, neither gain is clear. Check 2
+still passes the limit in [the plan](../PLAN.md); its verdict is unchanged.
 
-The prior work makes B weaker: its timer is not new, and what is left is a small, checkable measurement. A is now the
-only route to a result that stands out, so spend Wednesday on testing A, not on polishing B's timer. B stays the
-default because it is what we can most likely deliver honestly, not because it would score higher.
+Prepare B. Keep A open only until Wed Dec 23, 21:00, for one test, with its pass rule written before it runs:
 
-**What would change this to A:** all three, on hand-checked pauses, with the same picking rule for both classes and
-folds split by episode:
-1. the 95% interval of the silence-only control includes 0.5, **and**
-2. the 95% interval of "model minus Smart Turn" stays above zero, **and**
-3. the ear check finds the "finished" pauses are mostly real endings (our proposed line: 70%; agree it before listening).
+- only pauses a person has confirmed as silent block or real ending, compared within the same episode,
+- the silence in the model's input replaced by digital zeros, loudness normalised,
+- the model's gain over silence length **and** over Smart Turn has a 95% interval above zero.
 
-Then the Dec 24 test still decides. If A's test gain at a short delay is not clear, ship B.
+If it fails, has too few confirmed pauses or does not run in time, ship B. It replaces our earlier condition on the
+control alone, which was too easy: matching already brings the control near chance while both gains become unclear.
+If it passes, the Dec 24 test still decides.
 
 ## Scores (our own estimate, not a judge's)
 Assumes each version's Dec 24 list is met. Today both would score lower, above all on execution. Innovation is lowered
-for the prior work: A from 7 to 6, B from 6 to 4.
+for the prior work: A from 7 to 6, B from 6 to 4. The control tests do not move the scores, because these assume
+success. They make A's success less likely, so its higher mean is not a reason to pick it.
 
 | Criterion | A | Why | B | Why |
 |---|---|---|---|---|
 | Real-world impact | 7 | Clear problem; no user voice yet. | 7 | Same problem; a measurement helps builders. |
-| Technical and AI | 7 | Own head on frozen Whisper, strong checks, but simple. | 5 | Careful evaluation, little AI of our own. |
+| Technical and AI | 7 | Own head on frozen Whisper, simple; needs the settling test. | 5 | Careful evaluation, little AI of our own. |
 | Innovation | 6 | Tuning for stuttering exists; a short-delay gain would add to it. | 4 | Measured and adaptive approaches exist; the open rerun is what is ours. |
 | Execution | 5 | Demo and test run are not built; most at risk. | 6 | Less to build. |
 | Presentation | 7 | Strong before-and-after moment, limits to explain. | 7 | Plain, honest story. |

@@ -3,7 +3,9 @@
 "Yes" means the repo supports it, not that we re-ran it. Outside facts marked "checked" were checked against their
 source on 2026-12-22 and passed on to the agent writing these drafts, which did not open the pages itself.
 PA/PB = pitch-options, A/B = devpost, V = video. E1 = [check 1](../../experiments/2026-12-22-1044-mattia-check1-baselines.md),
-E2 = [check 2](../../experiments/2026-12-22-2210-mattia-check2-features.md), PLAN = [../PLAN.md](../PLAN.md).
+E2 = [check 2](../../experiments/2026-12-22-2210-mattia-check2-features.md), E3 = [control tests](../../experiments/2026-12-22-2215-mattia-check2-control.md)
+(exploratory; on branch `mattia/check2`, commits 26a9fdd and 7e928e6, so its links work only after that branch is merged),
+PLAN = [../PLAN.md](../PLAN.md).
 
 Sources:
 - LEA: https://arxiv.org/pdf/2302.09044
@@ -23,8 +25,14 @@ Sources:
 | Smart Turn far better than a timer | PB, A | E1 | Yes, but reply delay was not compared |
 | Our setup: 95.2% on 600 samples | B | E1 | Yes |
 | AUC 0.768 vs 0.705, gain +0.064 [+0.032, +0.099], 1,118 pauses | PA, A | E2 | Only with the control value and "candidate endings, not the test set" |
-| Control 0.610 | PA, A, B | E2 | Yes |
-| Gain over silence length unclear within speaker or episode | PA | E2, exploratory | Yes, marked exploratory |
+| Control 0.610 | B | E2 | Yes |
+| Model adds to silence length: 0.681 to 0.783, +0.102 [+0.050, +0.152] | PA, A, B | E3 test 5 | Yes, with the three caveats below |
+| Model beats the silence-only control in every comparison | PA, A, B | E3 tests 3 and 4, E2 | Yes, with the three caveats below |
+| Simple numbers alone reach 0.693 without using the speech | PA, A, B | E3 test 1 | Yes, exploratory |
+| Matched on show and noise floor: over Smart Turn +0.069 [-0.008, +0.191], over silence length +0.111 [-0.014, +0.229] | PA, A, B | E3 test 4 (389 pairs) | Yes. Say the intervals include zero |
+| Three caveats: exploratory tests, no label checked by ear, what the model uses is not known | PA, A, B | E3 | Must stand in the same place as the two positive claims |
+| "The model hears how speech stopped" | not used | E3 | **No** |
+| "Clearly better than Smart Turn" without the matched result | not used | E3 | **No** |
 | Check 2 passes the plan's limit; the control is not met | PA, B | E2 | Yes, both halves together |
 | Nobody has listened; no test cut-off rate or delay | PA, B | E1, E2 | True today. Update after the ear check |
 
@@ -73,7 +81,7 @@ Sources:
 
 ## Placeholders
 Every bracketed item is unmeasured or unbuilt: cut-off rates, median delay, gain and interval, block and speaker
-counts, cap, final model head, ear check result, how endings were found, control outcome, whether the short-delay aim
+counts, cap, final model head, ear check result, how endings were found, settling test result, whether the short-delay aim
 was reached, personal timer method, failure cases, links, and "why we care".
 
 The pitch scores are our own estimate and are not for publication.
