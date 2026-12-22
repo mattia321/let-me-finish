@@ -5,6 +5,7 @@ as CSV.
 
   python -m lmf.listen earcheck      50 block candidates from training/validation speakers
   python -m lmf.listen test          up to 300 pauses from test speakers
+  python -m lmf.listen check2        the 40 pauses listed by lmf.check2_control
 """
 import json
 import sys
@@ -55,6 +56,8 @@ def main(which):
         p = p.sample(frac=1, random_state=1).groupby("speaker").head(5).head(50)
     elif which == "test":
         p = p[p.split == "test"].sample(frac=1, random_state=1).head(300)
+    elif which == "check2":   # block and finished candidates, some of which are not in pauses.csv
+        p = pd.read_csv(INTERIM / "check2" / "earcheck40.csv")
     else:
         sys.exit(__doc__)
     out = DATA / "label" / which
