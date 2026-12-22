@@ -56,7 +56,7 @@ we picked the pauses.
 | 0.1-0.3 s | 0.609 [0.560, 0.657] | 0.542 [0.479, 0.602] | 0.583 [0.534, 0.633] | 0.551 [0.496, 0.610] |
 | 0.2-0.4 s | | | 0.583 [0.523, 0.639] | 0.544 [0.500, 0.585] |
 
-Scaling the loudness removes about half or more of the excess over chance. A later window changes little, so a speech
+Scaling the loudness removes roughly 40 to 70% of the excess over chance. A later window changes little, so a speech
 tail or echo is not shown to be the cause. Loudness alone is at chance, so it is not simply "one class is louder".
 
 ### 3. Folds by episode and speaker
