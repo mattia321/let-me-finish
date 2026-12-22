@@ -88,7 +88,8 @@ The model adds information that silence length does not have. That information n
 
 ### 6. Ear-check list
 `interim/check2/earcheck40.csv` in the local data folder (not committed). `python -m lmf.listen check2` makes the
-listening page from it; that mode has not been run.
+listening page from it (set `LMF_DATA` to the data folder first). Run on 2026-12-22: 40 clips, page at
+`label/check2/index.html` in the data folder, no labels or scores in the page. Nobody has listened yet.
 
 ## May we say "the model hears how speech stopped"?
 **Not yet.** The model beats the silence-only control by a wide margin in every test where the two are compared, and adds
