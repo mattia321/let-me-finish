@@ -1,0 +1,55 @@
+// Minimal DOM adapter: exercises interaction logic without a browser binary.
+// Run: node demo/test_logic.cjs
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const fs = require("node:fs");
+const path = require("node:path");
+class El {
+  constructor(tag) { this.tag=tag;this.children=[];this.style={};this.handlers={};this.value="";this.textContent="";this.hidden=false;this.attrs={}; }
+  append(...els){for(const e of els){e.parent=this;this.children.push(e)}}
+  replaceChildren(...els){this.children=[];this.append(...els)}
+  addEventListener(name,fn){this.handlers[name]=fn}
+  setAttribute(k,v){this.attrs[k]=v}
+  querySelector(){return this.children.find(c=>c.value==="imported")??null}
+  remove(){if(this.parent)this.parent.children=this.parent.children.filter(c=>c!==this)}
+  createTHead(){let e=new El("thead");this.append(e);return e}
+  createTBody(){let e=new El("tbody");this.append(e);return e}
+  insertRow(){let e=new El("tr");this.append(e);return e}
+  insertCell(){let e=new El("td");this.append(e);return e}
+  click(){return this.trigger("click")}
+  trigger(name,event={target:this}){return this.handlers[name]?.(event)}
+}
+const elements={};
+const html=fs.readFileSync(path.join(__dirname,"index.html"),"utf8");
+for(const m of html.matchAll(/id="([^"]+)"/g))elements[m[1]]=new El(m[1]);
+const doc={getElementById:(id)=>elements[id]??elements.track.children.find(x=>x.id===id),createElement:t=>new El(t),createElementNS:(_,t)=>new El(t)};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,"app.js"),"utf8"),{document:doc,performance:{now:()=>0},requestAnimationFrame:()=>1,cancelAnimationFrame:()=>{},URL,console});
+const el=id=>elements[id], seek=t=>{el("seek").value=t;el("seek").trigger("input")};
+async function upload(id,body){const f={size:100,text:async()=>JSON.stringify(body)};await el(id).trigger("change",{target:{files:[f]}})}
+(async()=>{
+  assert.match(el("mode").textContent,/Illustrative/);
+  seek(2);
+  assert.equal(el("fixed-status").textContent,"Interrupted");
+  assert.equal(el("adaptive-status").textContent,"Still listening");
+  seek(4.5);
+  assert.equal(el("adaptive-status").textContent,"Turn complete");
+  assert.ok(!el("fixed-transcript").textContent.includes("ten minutes."));
+  assert.ok(el("adaptive-transcript").textContent.includes("ten minutes."));
+  el("restart").trigger("click");
+  assert.equal(el("fixed-status").textContent,"Ready");
+  await el("play").trigger("click");
+  assert.match(el("play").textContent,/Pause/);
+  await el("play").trigger("click");
+  assert.match(el("play").textContent,/Play/);
+  el("scenario").value="ending";el("scenario").trigger("change");
+  seek(2.6);assert.equal(el("adaptive-status").textContent,"Turn complete");
+  assert.equal(el("fixed-status").textContent,"Still listening");
+  const example={title:"Fixture",duration:5,speech:[{start:0,end:1,text:"Test"}],fixedDecision:1.7,adaptiveDecision:2,fixedOutcome:"done",adaptiveOutcome:"done",reply:"Reply",provenance:"Synthetic test fixture",scores:[{time:2,probability:.9}]};
+  await upload("clip-file",example);assert.match(el("mode").textContent,/Imported/);
+  seek(2.2);assert.match(el("score").textContent,/90%/);
+  await upload("clip-file",{...example,duration:-1});assert.match(el("error").textContent,/Could not load clip/);
+  const results={split:"held-out",source:"Synthetic test fixture",series:[{name:"Timer",points:[{delay:.7,rate:.5,low:.4,high:.6}]},{name:"Adaptive",points:[{delay:.7,rate:.3,low:.2,high:.4}]}],headline:{system:"Adaptive",delay:.7,rate:.3,detail:"Synthetic test fixture"}};
+  await upload("results-file",results);assert.equal(el("headline").textContent,"30.0%");
+  await upload("results-file",{...results,split:"train"});assert.match(el("results-error").textContent,/Could not load results/);
+  console.log("Demo logic: 13 checks passed.");
+})().catch(err=>{console.error(err);process.exitCode=1});
