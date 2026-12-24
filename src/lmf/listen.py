@@ -54,7 +54,8 @@ def main(which):
         # At most 5 per speaker, so one voice does not decide the result.
         p = p.sample(frac=1, random_state=1).groupby("speaker").head(5).head(50)
     elif which == "test":
-        p = p[p.split == "test"].sample(frac=1, random_state=1).head(300)
+        # At most 15 per speaker: without it, two of 78 speakers supplied 26 % of the pauses. Set before any label or score.
+        p = p[p.split == "test"].sample(frac=1, random_state=1).groupby("speaker").head(15).head(300)
     else:
         sys.exit(__doc__)
     out = DATA / "label" / which
