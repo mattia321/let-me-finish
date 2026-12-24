@@ -4,8 +4,8 @@
 - **Question:** how many of the pauses we call "block" are blocks, and what do the baselines do on those?
 - **Commit:** 0c80849   **Command:** `python -m lmf.earcheck <person.csv> <ai.csv> <final.csv>` (`PYTHONPATH=src`, `LMF_DATA` set)
 - **Data:** 50 block candidates from official train and dev speakers (30 speakers, at most 5 pauses each). No test speaker.
-- **Who labelled:** Astra 6.3 (an AI) gave all 50 a first label. Mattia rated the 16 it was least sure of; his answer
-  counts there. He listened to the other 34 and agreed with the AI's label, **seeing it, so not blind**.
+- **Who labelled:** Astra 6.3 (an AI) gave all 50 a first label. Mattia rated the 16 it was least sure of; those answers
+  count there. Mattia listened to the other 34 and agreed with the AI's label, **seeing it, so not blind**.
 
 ## Results
 | Label | Pauses |
