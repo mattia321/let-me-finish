@@ -1,62 +1,70 @@
-# Submission copy — draft, not for publishing yet
+# Submission copy — Version B draft, not for publishing yet
 
-## Devpost hook
-A voice assistant should know when a person is finished speaking, not simply
-when they have stopped making sound.
+## Name and tagline
+Let Me Finish — Measuring when voice systems stop listening during stuttering blocks.
+ForgeHacks December 2026 · AI for Social Good · Mattia and Lars.
 
 ## Inspiration
-For people who stutter, a silence in the middle of a sentence may be a block, not
-the end of a turn. Fixed timeouts can interrupt before the speaker is ready.
-Research by Lea et al. (2023) documented this failure mode:
-[From User Perceptions to Technical Improvement: Enabling People Who Stutter to Better Use Speech Recognition](https://arxiv.org/abs/2302.09044).
+For people who stutter, a pause can be part of a sentence rather than the end
+of a turn. Fixed silence timers can interrupt just when a speaker needs time.
+[Lea et al. (2023)](https://arxiv.org/abs/2302.09044) studied this problem in
+speech recognition. We want teams building voice interfaces to measure the
+trade-off between interruptions and waiting.
 
 ## What it does
-Let Me Finish explores an adaptive endpoint detector for silent stuttering
-blocks. The demo compares decisions from a fixed timeout and an adaptive
-endpoint on the same input, with synchronised timing and an explicit
-"still listening" state.
+We built a reproducible benchmark of two endpointing policies on stuttered
+speech: a fixed silence timer and Pipecat's open Smart Turn v3.2 detector.
+Our synchronised browser demo lets a viewer compare the same clip and see
+when each policy would end the turn. It replays supplied endpoint outputs;
+it does not run live inference. The built-in demonstration is illustrative.
 
 ## How we built it
-The evaluation uses voice activity detection and audio features preceding each
-pause. We compare against a swept fixed timeout and the open Smart Turn model.
-Our planned model uses a small classifier over frozen speech features. The
-browser demo reads precomputed predictions and aggregate evaluation curves;
-it does not run model inference in the browser.
+Silero VAD finds candidate pauses in SEP-28k podcast speech. We hold out
+speakers, cap the number of candidates per speaker, randomise the clips, and
+ask human listeners to label pauses without seeing detector scores. We freeze
+the labels before scoring. The evaluation sweeps silence timeouts from
+0.3–5 seconds and runs Smart Turn with a predefined reply rule, reporting the
+fraction of blocks cut off and response delay on genuine endings.
+Credit [SEP-28k](https://arxiv.org/abs/2102.12394) and
+[Smart Turn](https://huggingface.co/pipecat-ai/smart-turn-v3).
+No custom trained model is submitted.
 
-## What we learned
-[Insert final results only after the frozen test run. Name the model commit,
-speaker-held-out split and confidence intervals. Compare cut-off rates at
-matched median response delay. Report a negative result honestly if necessary.]
+## What we learned so far
+In a preliminary train/dev ear check of 50 candidates (30 speakers), 28 were
+judged blocks. A 0.7 s timer ended 20/28 (71%); Smart Turn ended 2/28 (7%)
+when asked once and 3/28 (11%) when polled repeatedly. One listener reviewed
+AI-assisted labels, 34 non-blind. This was neither a held-out measurement nor
+a matched-delay comparison, and these are fractions of block pauses, not all
+requests. [Experiment notes](https://github.com/mattia321/let-me-finish/blob/mattia/pause-finder/docs/experiments/2026-12-24-1743-mattia-ear-check.md).
 
-## Limits and next steps
-The method focuses on silent blocks and does not claim to cover all forms of
-stuttering. Podcast conversation is not identical to assistant commands.
-Real recordings require permission. A wider, consented evaluation and a live
-integration are future work.
+We tried our own classifier with frozen speech features, but control experiments
+did not establish that it distinguished blocks reliably for the intended reason.
+Instead of claiming an improvement, we followed our predefined fallback to
+measure the existing open detector.
 
-## Credits
-Mattia and Lars · ForgeHacks December 2026 · AI for Social Good.
-Credit the final datasets, model dependencies and AI assistance in accordance
-with the event rules. Do not submit this placeholder draft until reviewed.
+[FINAL RESULT: insert actual frozen-test counts, labeler coverage/agreement,
+speaker-level intervals, cut-offs on all and silent blocks, and delay on true
+endings. Only claim equal-delay comparison if the measured operating points
+support it. If no final result, explicitly say so and disclose partial coverage.]
 
-## README insertion (after final results)
-- Problem and primary source.
-- Reproducible command and final model version.
-- Evaluation method, matched-delay baseline results, 95% confidence intervals.
-- To run the static demo: `python -m http.server 8000 --directory demo`.
-- Limitations, data/model licences, team, disclosure and demo audio permissions.
+## Limitations
+Podcast pauses differ from short voice commands. Not all stuttering blocks
+are silent or detectable by VAD; block versus natural pause and audible versus
+silent can be ambiguous. Results describe the policies and samples tested,
+not every commercial voice assistant. We need wider consented evaluation and
+integration into real speech interfaces.
 
-## Internal release checklist (not part of Devpost copy)
+## Credits and reproducibility
+List dataset terms, model licence and exact model artifact revision/hash,
+evaluation commit/command, frozen label hash, scoring rule and actual label
+coverage. Credit both teammates and AI assistance. Do not commit raw voices,
+private labels, model weights or secrets. Demo: `python -m http.server 8000 --directory demo`.
 
-Verified 23 Dec against the [official submission requirements](https://forgehacks-december-2026.devpost.com/#requirements)
-and [rules](https://forgehacks-december-2026.devpost.com/rules).
-
-- [ ] Final title, short description, AI for Social Good track and both teammates listed.
-- [ ] Public demo video (maximum 3 minutes). Record the local demo with the permission-cleared clip and final aggregate results loaded; verify the uploaded video plays for a logged-out viewer.
-- [ ] Source and reproducible README accessible to judges, either public or via the organizer's documented private-sharing route. Review for sensitive data and permissions before sharing.
-- [ ] Written project description explains the problem, target users, technical approach, AI use, measured impact and limitations. Include any reused work and relevant credits; AI coding assistance is permitted.
-- [ ] Optional screenshots, architecture diagram or deployment link. A hosted link is not mandatory. If included, bundle only approved demo assets and verified final aggregate results, then test first load, Play, audio, curves and mobile layout in a fresh logged-out browser. Local file imports do not persist on a judge's first visit; never present the scripted illustration as measured output.
+## Internal release checklist (not Devpost copy)
+- [ ] Confirm final results, frozen label hash, scoring rule (including no decision), and model artifact revision/hash.
+- [ ] Public demo video ≤3 minutes; permission-cleared clip or owned simulated recording labelled as such.
+- [ ] Judge-accessible source and reproducible README; no raw audio/data/secrets.
+- [ ] If hosted, test logged-out initial page and audio playback; imports do not survive reload.
+- [ ] Review final copy, both team members, credits and [requirements](https://forgehacks-december-2026.devpost.com/#requirements) together before submitting.
 
 Team target: 26 Dec 20:00 CET. Official deadline: 27 Dec 18:00 CET.
-Prioritize the required video and source access over optional hosting.
-Review the final submission together before publishing.
