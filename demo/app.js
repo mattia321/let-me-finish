@@ -26,7 +26,7 @@
   function clearAudio(){if(audio){audio.pause();audio=null}if(audioURL){URL.revokeObjectURL(audioURL);audioURL=null}}
   function setClip(c,isPreview){
     stop();clearAudio();position=0;clip=c;preview=isPreview;lastAnnouncement="";
-    $("mode").textContent=preview?"Illustrative preview · no trained model":"Imported clip · user-supplied evaluation";
+    $("mode").textContent=preview?"Illustrative preview · not measured":"Imported clip · user-supplied evaluation";
     $("provenance").textContent=c.provenance;
     $("audio-btn").hidden=preview;
     seek.max=c.duration;seek.value=0;drawTrack();render();
@@ -45,7 +45,7 @@
     $(prefix+"-transcript").textContent=words?"“"+words+"”":"“…”";
     let state="Listening", type="wait", response="Listening to the same input.";
     if(position===0&&!running){state="Ready";type="neutral";response="Press play to compare."}
-    else if(stopped){state=outcome==="cut"?"Interrupted":"Turn complete";type=outcome==="cut"?"cut":"done"; response=outcome==="cut"?"Sorry, I didn't catch that.":clip.reply}
+    else if(stopped){state=outcome==="cut"?"Interrupted":"Turn complete";type=outcome==="cut"?"cut":"done"; response=outcome==="cut"?(preview?"Sorry, I didn't catch that.":"Endpoint fired during an ongoing turn."):(preview?clip.reply:"Endpoint fired after the turn ended.")}
     else if(position>=clip.duration){state="No endpoint";type="neutral";response="No turn-end decision in this clip."}
     else if(!clip.speech.some(s=>position>=s.start&&position<s.end)){state="Still listening";response="Waiting during the pause."}
     const badge=$(prefix+"-status");badge.textContent=state;badge.className="badge "+type;
@@ -58,7 +58,7 @@
     const latest=clip.scores?.filter(s=>s.time<=position).at(-1);
     $("score").textContent=latest?"P(finished): "+Math.round(latest.probability*100)+"% · imported":preview?"Illustrative visual only":"No score provided";
     const a=card("fixed",clip.fixedDecision,clip.fixedOutcome),b=card("adaptive",clip.adaptiveDecision,clip.adaptiveOutcome);
-    const announcement="Fixed timeout: "+a+". Let Me Finish: "+b+".";
+    const announcement="Fixed timeout: "+a+". Smart Turn: "+b+".";
     if(announcement!==lastAnnouncement){$("announcement").textContent=announcement;lastAnnouncement=announcement}
   }
   function syncAudio(){if(audio){audio.currentTime=clamp(position,0,audio.duration||clip.duration)}}
@@ -115,7 +115,7 @@
     });
     $("curve").replaceChildren(chart);$("curve").setAttribute("aria-label","Held-out evaluation with cut-off versus delay, source supplied by evaluator");$("curve-table").replaceChildren(table);
     $("curve-source").textContent=r.source;$("results-state").textContent="Imported held-out results · not independently verified";
-    $("headline").textContent=r.headline?pct(r.headline.rate):"—";$("headline-detail").textContent=r.headline?r.headline.detail:"See the imported curves and confidence intervals.";
+    $("headline").textContent=r.headline?pct(r.headline.rate):"—";$("headline-detail").textContent=r.headline?r.headline.system+" at "+r.headline.delay.toFixed(2)+" s · "+r.headline.detail:"See the imported curves and confidence intervals.";
   }
   $("results-btn").addEventListener("click",()=>$("results-file").click());
   $("results-file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>2e6)throw Error("Results JSON is too large.");drawResults(validateResults(JSON.parse(await f.text())));$("results-error").hidden=true;$("results-error").textContent=""}catch(err){$("results-error").hidden=false;$("results-error").textContent="Could not load results: "+err.message}finally{e.target.value=""}});
