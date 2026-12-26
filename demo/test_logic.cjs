@@ -52,7 +52,10 @@ async function upload(id,body){const f={size:100,text:async()=>JSON.stringify(bo
   await upload("clip-file",{...example,duration:-1});assert.match(el("error").textContent,/Could not load clip/);
   const results={split:"held-out",source:"Synthetic test fixture",series:[{name:"Timer",points:[{delay:.7,rate:.5,low:.4,high:.6}]},{name:"Adaptive",points:[{delay:.7,rate:.3,low:.2,high:.4}]}],headline:{system:"Adaptive",delay:.7,rate:.3,detail:"Synthetic test fixture"}};
   await upload("results-file",results);assert.equal(el("headline").textContent,"30.0%");
-  assert.match(el("headline-detail").textContent,/Adaptive at 0.70 s/);
+  assert.match(el("headline-detail").textContent,/Adaptive at 0.70 s mean delay/);
+  assert.ok(el("curve").children[0].children.some(c=>c.textContent==="Mean delay after a real ending (seconds)"));
+  assert.match(html,/0.2 s into silence/);
+  assert.match(html,/2 of 28 blocks when asked once/);
   await upload("results-file",{...results,split:"train"});assert.match(el("results-error").textContent,/Could not load results/);
   console.log("Demo logic checks passed.");
 })().catch(err=>{console.error(err);process.exitCode=1});
