@@ -23,8 +23,9 @@ Silero VAD finds candidate pauses in SEP-28k podcast speech. Our planned final
 protocol holds out speakers, caps candidates per speaker, randomises clips and
 asks human listeners to label pauses without seeing detector scores. Labels
 must be frozen before scoring. The protocol sweeps silence timeouts from
-0.3–5 seconds and runs Smart Turn with a predefined reply rule to measure
-block cut-offs and response delay on genuine endings. Completion of this final
+0.3–5 seconds. Smart Turn is asked once at 0.2 s into silence, ends if P(finished) > 0.5,
+and otherwise ends after 3 s of silence (varied 1–5 s for the curve). We measure
+block cut-offs and mean delay after a real ending; the mean captures missed endings. Completion of this final
 run remains unverified.
 Credit [SEP-28k](https://arxiv.org/abs/2102.12394) and
 [Smart Turn](https://huggingface.co/pipecat-ai/smart-turn-v3).
@@ -36,7 +37,7 @@ judged blocks. A 0.7 s timer ended 20/28 (71%); Smart Turn ended 2/28 (7%)
 when asked once and 3/28 (11%) when polled repeatedly. One listener reviewed
 AI-assisted labels, 34 non-blind. This was neither a held-out measurement nor
 a matched-delay comparison, and these are fractions of block pauses, not all
-requests. [Experiment notes](https://github.com/mattia321/let-me-finish/blob/mattia/pause-finder/docs/experiments/2026-12-24-1743-mattia-ear-check.md).
+requests. [Experiment notes](https://github.com/mattia321/let-me-finish/blob/main/docs/experiments/2026-12-24-1743-mattia-ear-check.md).
 
 We tried our own classifier with frozen speech features, but control experiments
 did not establish that it distinguished blocks reliably for the intended reason.
@@ -55,8 +56,9 @@ not every commercial voice assistant. We need wider consented evaluation and
 integration into real speech interfaces.
 
 ## Credits and reproducibility
+The [fixed scoring rule](https://github.com/mattia321/let-me-finish/blob/main/docs/decisions/2026-12-26-1201-mattia-scoring-rule.md) records the model file and SHA-256 before the final test.
 Source: [browser replay](https://github.com/mattia321/let-me-finish/tree/lars/web-demo/demo) and
-[Smart Turn wrapper and pause extraction](https://github.com/mattia321/let-me-finish/tree/mattia/pause-finder/src/lmf).
+[Smart Turn wrapper and pause extraction](https://github.com/mattia321/let-me-finish/tree/main/src/lmf).
 The [demo README](README.md) describes how to run the UI and the limitations
 of reproducing the exploratory results without private inputs. Demo:
 `python -m http.server 8000 --directory demo`. Credit both teammates and AI
