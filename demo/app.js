@@ -2,8 +2,8 @@
 (() => {
   const $ = id => document.getElementById(id);
   const fixture = {
-    block: {title:"A pause mid-sentence", duration:5.0, speech:[{start:0,end:1.1,text:"Set a timer for t—"},{start:2.6,end:3.7,text:"ten minutes."}], fixedDecision:1.8, adaptiveDecision:4.2, fixedOutcome:"cut",adaptiveOutcome:"done", reply:"Timer set for ten minutes.", provenance:"Scripted, silent preview. It demonstrates the interaction, not model accuracy."},
-    ending:{title:"A completed sentence",duration:3.5,speech:[{start:0,end:2,text:"Set a timer for ten minutes."}],fixedDecision:2.7,adaptiveDecision:2.5,fixedOutcome:"done",adaptiveOutcome:"done",reply:"Timer set for ten minutes.",provenance:"Scripted, silent preview. It demonstrates the interaction, not model accuracy."}
+    block: {title:"A pause mid-sentence", duration:5.0, speech:[{start:0,end:1.1,text:"Set a timer for t—"},{start:2.6,end:3.7,text:"ten minutes."}], fixedDecision:1.8, adaptiveDecision:3.9, fixedOutcome:"cut",adaptiveOutcome:"done", reply:"Timer set for ten minutes.", provenance:"Scripted, silent preview. It demonstrates the interaction, not model accuracy."},
+    ending:{title:"A completed sentence",duration:3.5,speech:[{start:0,end:2,text:"Set a timer for ten minutes."}],fixedDecision:2.7,adaptiveDecision:2.2,fixedOutcome:"done",adaptiveOutcome:"done",reply:"Timer set for ten minutes.",provenance:"Scripted, silent preview. It demonstrates the interaction, not model accuracy."}
   };
   let clip=fixture.block, preview=true, position=0, running=false, origin=0, raf=0, audio=null, audioURL=null, lastAnnouncement="";
   const timeline=$("track"), seek=$("seek");
@@ -102,20 +102,20 @@
   function svg(tag,attrs={},value){const el=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(value!==undefined)el.textContent=value;return el}
   function drawResults(r){
     const maxX=Math.max(.7,...r.series.flatMap(s=>s.points.map(p=>p.delay))), x=d=>55+d/maxX*580, y=d=>240-d*205;
-    const chart=svg("svg",{viewBox:"0 0 690 295",class:"chart",role:"img","aria-label":"Held-out cut-off versus delay curves, with 95 percent intervals"});
+    const chart=svg("svg",{viewBox:"0 0 690 295",class:"chart",role:"img","aria-label":"Held-out cut-off versus mean delay after real endings, with 95 percent intervals"});
     for(let i=0;i<=4;i++){let v=i/4;chart.append(svg("line",{x1:55,x2:635,y1:y(v),y2:y(v),stroke:"#dce3da"}),svg("text",{x:45,y:y(v)+4,"text-anchor":"end","font-size":11,fill:"#52615b"},Math.round(v*100)+"%"))}
     for(let i=0;i<=4;i++){let v=maxX*i/4;chart.append(svg("text",{x:x(v),y:258,"text-anchor":"middle","font-size":11,fill:"#52615b"},v.toFixed(1)))}
-    chart.append(svg("text",{x:345,y:282,"text-anchor":"middle","font-size":12,fill:"#52615b"},"Median response delay (seconds)"));
-    const table=document.createElement("table");const header=table.createTHead().insertRow();["System","Delay","Cut-offs","95% CI"].forEach(t=>{const th=document.createElement("th");th.textContent=t;header.append(th)});
+    chart.append(svg("text",{x:345,y:282,"text-anchor":"middle","font-size":12,fill:"#52615b"},"Mean delay after a real ending (seconds)"));
+    const table=document.createElement("table");const header=table.createTHead().insertRow();["System","Mean delay","Cut-offs","95% CI"].forEach(t=>{const th=document.createElement("th");th.textContent=t;header.append(th)});
     const body=table.createTBody(), pct=v=>(100*v).toFixed(1)+"%";
     r.series.forEach((s,i)=>{
       const c=colors[i];chart.append(svg("polyline",{points:s.points.map(p=>x(p.delay)+","+y(p.rate)).join(" "),fill:"none",stroke:c,"stroke-width":2.5}));
       for(const p of s.points){chart.append(svg("line",{x1:x(p.delay),x2:x(p.delay),y1:y(p.high),y2:y(p.low),stroke:c,"stroke-width":1.5}),svg("circle",{cx:x(p.delay),cy:y(p.rate),r:3.5,fill:c}));const row=body.insertRow();[s.name,p.delay.toFixed(2)+" s",pct(p.rate),pct(p.low)+"–"+pct(p.high)].forEach(t=>{row.insertCell().textContent=t})}
       chart.append(svg("text",{x:60+i*150,y:18,"font-size":11,fill:c},s.name))
     });
-    $("curve").replaceChildren(chart);$("curve").setAttribute("aria-label","Held-out evaluation with cut-off versus delay, source supplied by evaluator");$("curve-table").replaceChildren(table);
+    $("curve").replaceChildren(chart);$("curve").setAttribute("aria-label","Held-out evaluation with cut-off versus mean delay after real endings, source supplied by evaluator");$("curve-table").replaceChildren(table);
     $("curve-source").textContent=r.source;$("results-state").textContent="Imported held-out results · not independently verified";
-    $("headline").textContent=r.headline?pct(r.headline.rate):"—";$("headline-detail").textContent=r.headline?r.headline.system+" at "+r.headline.delay.toFixed(2)+" s · "+r.headline.detail:"See the imported curves and confidence intervals.";
+    $("headline").textContent=r.headline?pct(r.headline.rate):"—";$("headline-detail").textContent=r.headline?r.headline.system+" at "+r.headline.delay.toFixed(2)+" s mean delay · "+r.headline.detail:"See the imported curves and confidence intervals.";
   }
   $("results-btn").addEventListener("click",()=>$("results-file").click());
   $("results-file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>2e6)throw Error("Results JSON is too large.");drawResults(validateResults(JSON.parse(await f.text())));$("results-error").hidden=true;$("results-error").textContent=""}catch(err){$("results-error").hidden=false;$("results-error").textContent="Could not load results: "+err.message}finally{e.target.value=""}});
