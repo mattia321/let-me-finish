@@ -1,10 +1,10 @@
 """Version B, final test: how often does each system end the turn during a block, and how long does it wait after an ending?
 
-The rules are fixed in docs/decisions/2026-12-26-1201-mattia-scoring-rule.md. Run once, after the labels are frozen.
+The rules are fixed in docs/decisions/2026-12-26-1201-mattia-scoring-rule.md. Run once per frozen label file.
 
   python -m lmf.final_test hash <labels.csv>                         checks the file and prints its SHA-256
-  python -m lmf.final_test score <labels.csv> [<second-person.csv>]  only if that hash is in a file in docs/decisions
-  python -m lmf.final_test rehearse <labels.csv>                     same code on train/dev pauses; never a result
+  python -m lmf.final_test score <labels.csv> "<who rated>" [<second.csv>]   only if that hash is in a file in docs/decisions
+  python -m lmf.final_test rehearse <labels.csv> "<who rated>" [<second.csv>]   same code on train/dev pauses; never a result
 """
 import hashlib
 import json
@@ -138,17 +138,19 @@ def agreement(a, b):
     m = a.merge(b, on="id", suffixes=("_1", "_2"))
     x, y = m.label_1.isin(BLOCK), m.label_2.isin(BLOCK)
     k = ["n/a" if v is None else f"{v:.2f}" for v in ((kappa(m.label_1, m.label_2), kappa(x, y)) if len(m) else (None, None))]
-    return [f"Two people, {len(m)} pauses both rated: same label {(m.label_1 == m.label_2).sum()} (kappa {k[0]}); "
+    return [f"Two raters, {len(m)} pauses both rated: same label {(m.label_1 == m.label_2).sum()} (kappa {k[0]}); "
             f"block or not {(x == y).sum()} (kappa {k[1]})."]
 
 
-def main(mode, path, second=None):
+def main(mode, path, who=None, second=None):
     test = mode != "rehearse"
     labels, sha = read(path, test)
     if mode == "hash":
         print(f"{len(labels)} labels, {(labels.label == 'unusable').sum()} unusable\n{sha}")
         return
-    out = INTERIM / ("final_test" if test else "rehearsal")
+    if not who:
+        raise SystemExit("say who rated the pauses; it is printed with every result")
+    out = INTERIM / (f"final_test_{sha[:8]}" if test else "rehearsal")
     if test:
         if not any(sha in f.read_text(encoding="utf-8") for f in DECISIONS.glob("*.md")):
             raise SystemExit(f"write this hash into a file in docs/decisions first: {sha}")
@@ -161,9 +163,9 @@ def main(mode, path, second=None):
         raise SystemExit("needs at least one block and one real ending")
     d = pd.DataFrame(score(pauses(labels[labels.label != "unusable"], test).to_dict("records")))
     lines, demo = report(d)
-    lines += [""] + both
+    lines = [f"Rated by: {who}", ""] + lines + [""] + both
     demo = dict(split="held-out" if test else "REHEARSAL, NOT A RESULT",
-                source=f"python -m lmf.final_test, labels SHA-256 {sha[:16]}, intervals over speakers", **demo)
+                source=f"Pauses rated by {who}; python -m lmf.final_test, labels SHA-256 {sha[:16]}, intervals over speakers", **demo)
     demo = json.dumps(demo, indent=1)
     tmp = out.with_name(out.name + "_unfinished")
     for f in (out, tmp):
@@ -180,4 +182,4 @@ def main(mode, path, second=None):
 if __name__ == "__main__":
     if len(sys.argv) < 3 or sys.argv[1] not in ("hash", "score", "rehearse"):
         sys.exit(__doc__)
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])
