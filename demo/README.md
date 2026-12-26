@@ -12,32 +12,45 @@ testing the UI while the evaluation is still pending.
 
 ## Judge source entry point
 
-This branch contains the replay UI, not the evaluation implementation. Until
-the two branches are integrated by the team, use these two source entry points:
+The browser replay is on this branch. The benchmark implementation, scoring
+rule, and project README are now on [main](https://github.com/mattia321/let-me-finish/tree/main)
+(merged PR #3). Use these source entry points until the team's demo PR is merged:
 
-- [Browser demo and tests (lars/web-demo)](https://github.com/mattia321/let-me-finish/tree/lars/web-demo/demo).
-- [Pause extraction and Smart Turn implementation (mattia/pause-finder)](https://github.com/mattia321/let-me-finish/tree/mattia/pause-finder/src/lmf), including
-  [the exploratory experiment](https://github.com/mattia321/let-me-finish/blob/mattia/pause-finder/docs/experiments/2026-12-24-1743-mattia-ear-check.md).
+- [Browser demo and tests](https://github.com/mattia321/let-me-finish/tree/lars/web-demo/demo).
+- [Benchmark source](https://github.com/mattia321/let-me-finish/tree/main/src/lmf),
+  [scoring rule](https://github.com/mattia321/let-me-finish/blob/main/docs/decisions/2026-12-26-1201-mattia-scoring-rule.md)
+  and [exploratory experiment](https://github.com/mattia321/let-me-finish/blob/main/docs/experiments/2026-12-24-1743-mattia-ear-check.md).
 
-To reproduce the UI from a fresh clone (repository access required):
+From a clean clone (repository access required):
 
     git clone --branch lars/web-demo https://github.com/mattia321/let-me-finish.git
     cd let-me-finish
     python -m http.server 8000 --directory demo
 
-The open-model wrapper is on `mattia/pause-finder`, in `src/lmf/smart_turn.py`.
-The exploratory experiment names commit `0c80849` and the command
-`python -m lmf.earcheck <person.csv> <ai.csv> <final.csv>`, with
-`PYTHONPATH=src` and `LMF_DATA` set. The private inputs are excluded from
-the repository; the full exploratory metrics cannot be regenerated from the
-public code alone. Final test aggregates and an end-to-end scoring command are
-not verified yet.
+The benchmark implementation in main can run both policies on a team-owned or
+permission-cleared recording. It needs Python 3.11+, ffmpeg and the dependencies
+in main's `requirements.txt`. From a separate checkout of main, set
+`PYTHONPATH=src` and `LMF_DATA` to a directory outside the repo. Leave 4 s of
+quiet at the end of a recording. For example:
 
-Before submission, the team must integrate or clearly link both source branches,
-pin the actual model artifact used, and verify judge access to the chosen source
-entry point. The [official requirements](https://forgehacks-december-2026.devpost.com/#requirements)
+    python -m lmf.demo_clip recording.wav
+
+This prints the actual speech intervals and endpoint decisions. To export an
+example JSON and WAV for the UI, supply an output path, label, and one transcript
+string per detected speech interval, as documented in `src/lmf/demo_clip.py`.
+Use the label "Simulated pause, recorded by a team member. Example chosen to illustrate."
+only for an actual team-made simulated recording. No audio is committed.
+
+The exploratory experiment names commit `0c80849` and the command
+`python -m lmf.earcheck <person.csv> <ai.csv> <final.csv>`. Its private inputs
+are excluded. Final scoring is implemented in main as
+`python -m lmf.final_test score labels.csv`, which must only run once after the
+human labels are frozen. Final results are not yet verified.
+
+The official [requirements](https://forgehacks-december-2026.devpost.com/#requirements)
 allow a private repository shared with the designated organizer as an alternative
-to public source. Do not change visibility or grant access without team approval.
+to public source. Verify judge access and entry points before submission; do not
+change repository visibility or grant access without team approval.
 
 ## Evaluation integration
 
@@ -82,19 +95,27 @@ For **Load evaluator results**, use evaluator-produced JSON:
     }
 
 The values above are schema examples, **not experimental results**. Delay is
-median response delay in seconds; rate, low and high are proportions (0–1).
+mean delay after a real ending in seconds; rate, low and high are proportions (0–1).
 Require a source, real speaker-held-out comparison, and 95% confidence intervals
 before publishing. The optional headline must match a curve point. No held-out
 data, weights, names, or voices should be committed. Export only approved
 aggregate statistics and explicitly permitted demo material.
 
-The preliminary train/dev observations come from the [50-candidate ear check](https://github.com/mattia321/let-me-finish/blob/mattia/pause-finder/docs/experiments/2026-12-24-1743-mattia-ear-check.md), not the frozen test set. Of 28 judged blocks, the 0.7 s timer ended 20, and Smart Turn ended 2 once or 3 when polled repeatedly. One human checked AI-assisted labels, 34 non-blind; this is not a matched-delay result. The final evaluation should report the actual number of eligible labels and speakers, all blocks and silent blocks, genuine endings, reply delay, uncertainty, the scoring rule and model artifact revision or hash. Never import individual test scores before the labels are frozen.
+The fixed final-test rule asks Smart Turn once at 0.2 s into a silence. It ends
+the turn if P(finished) > 0.5; otherwise it ends after 3 s of silence. The
+fallback is swept from 1–5 s for the curve; fixed timeouts are swept from
+0.3–5 s. The final rule pins `smart-turn-v3.2-gpu.onnx` to SHA-256
+`ab8dc64b88713f90b571c15b714bd1330e6c883cad8763dacf65c9376dc539be`.
+Use the mean delay on human-labelled real endings, not the median.
+See the [fixed rule](https://github.com/mattia321/let-me-finish/blob/main/docs/decisions/2026-12-26-1201-mattia-scoring-rule.md).
+
+The preliminary train/dev observations come from the [50-candidate ear check](https://github.com/mattia321/let-me-finish/blob/main/docs/experiments/2026-12-24-1743-mattia-ear-check.md), not the frozen test set. Of 28 judged blocks, the 0.7 s timer ended 20, and Smart Turn ended 2 once or 3 when polled repeatedly. One human checked AI-assisted labels, 34 non-blind; this is not a matched-delay result. The final evaluation should report the actual number of eligible labels and speakers, all blocks and silent blocks, genuine endings, reply delay, uncertainty, the scoring rule and model artifact revision or hash. Never import individual test scores before the labels are frozen.
 
 ## Video plan
 
 See [VIDEO-SCRIPT.md](VIDEO-SCRIPT.md). Use a permission-cleared clip and measured
-endpoint decisions if available. Otherwise use a transparently labelled simulated
-block and clearly separate the exploratory results. Do not claim a trained model
+endpoint decisions if available. Otherwise use a team-owned transparently labelled simulated
+pause and clearly separate the exploratory results. Do not claim a trained model
 or an evaluated live voice assistant.
 
 ## Before releasing
