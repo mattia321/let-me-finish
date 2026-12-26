@@ -1,3 +1,101 @@
 {
-  "status": "pending"
+ "split": "held-out",
+ "source": "Pauses rated by AI (Astra 6.3; names itself OpenAI Codex, GPT-6); python -m lmf.final_test, labels SHA-256 52b24c1bd658f33b, intervals over speakers",
+ "series": [
+  {
+   "name": "Silence timer",
+   "points": [
+    {
+     "delay": 0.3,
+     "rate": 1.0,
+     "low": 0.9705,
+     "high": 1.0
+    },
+    {
+     "delay": 0.5,
+     "rate": 0.7967,
+     "low": 0.7037,
+     "high": 0.876
+    },
+    {
+     "delay": 0.7,
+     "rate": 0.6016,
+     "low": 0.4906,
+     "high": 0.7
+    },
+    {
+     "delay": 1.0,
+     "rate": 0.2683,
+     "low": 0.1875,
+     "high": 0.3557
+    },
+    {
+     "delay": 1.5,
+     "rate": 0.1138,
+     "low": 0.0411,
+     "high": 0.2016
+    },
+    {
+     "delay": 2.0,
+     "rate": 0.0813,
+     "low": 0.009,
+     "high": 0.1618
+    },
+    {
+     "delay": 3.0,
+     "rate": 0.0163,
+     "low": 0.0,
+     "high": 0.0575
+    },
+    {
+     "delay": 5.0,
+     "rate": 0.0081,
+     "low": 0.0,
+     "high": 0.0445
+    }
+   ]
+  },
+  {
+   "name": "Smart Turn v3.2",
+   "points": [
+    {
+     "delay": 0.5228,
+     "rate": 0.3333,
+     "low": 0.2479,
+     "high": 0.424
+    },
+    {
+     "delay": 0.7246,
+     "rate": 0.1951,
+     "low": 0.1165,
+     "high": 0.2808
+    },
+    {
+     "delay": 0.9263,
+     "rate": 0.1626,
+     "low": 0.0841,
+     "high": 0.2443
+    },
+    {
+     "delay": 1.3298,
+     "rate": 0.0976,
+     "low": 0.0492,
+     "high": 0.1642
+    },
+    {
+     "delay": 2.1368,
+     "rate": 0.0894,
+     "low": 0.0435,
+     "high": 0.1544
+    }
+   ]
+  }
+ ],
+ "headline": {
+  "system": "Smart Turn v3.2",
+  "delay": 1.3298,
+  "rate": 0.0976,
+  "detail": "12 of 123 blocks ended, 55 speakers; mean delay on 57 endings"
+ },
+ "ratingSource": "ai-rated"
 }
