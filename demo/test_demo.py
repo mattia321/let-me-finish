@@ -22,6 +22,9 @@ def test_demo():
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/")
                 expect(page.locator("#mode")).to_contain_text("Illustrative")
+                expect(page.locator("#bundled-summary")).to_be_visible()
+                expect(page.locator("#results-state")).to_contain_text("AI-rated")
+                expect(page.locator("#bundled-summary")).to_contain_text("no clear advantage")
                 page.locator("#play").click()
                 expect(page.locator("#play")).to_contain_text("Pause")
                 page.locator("#play").click()
@@ -58,6 +61,8 @@ def test_demo():
                 result={"split":"held-out","ratingSource":"ai-rated","source":"Synthetic UI test only","series":[{"name":"Timer","points":[{"delay":.7,"rate":.5,"low":.4,"high":.6}]},{"name":"Adaptive","points":[{"delay":.7,"rate":.3,"low":.2,"high":.4}]}],"headline":{"system":"Adaptive","delay":.7,"rate":.3,"detail":"Synthetic UI test only"}}
                 upload("#results-file",result)
                 expect(page.locator("#headline")).to_have_text("30.0%")
+                expect(page.locator("#bundled-summary")).to_be_hidden()
+                expect(page.locator("#imported-summary")).to_be_visible()
                 expect(page.locator("#headline-label")).to_contain_text("AI-RATED")
                 expect(page.locator("#curve")).to_contain_text("Mean delay after a real ending (seconds)")
                 expect(page.locator("#headline-detail")).to_contain_text("mean delay")
