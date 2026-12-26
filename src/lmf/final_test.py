@@ -166,6 +166,7 @@ def main(mode, path, who=None, second=None):
     lines = [f"Rated by: {who}", ""] + lines + [""] + both
     demo = dict(split="held-out" if test else "REHEARSAL, NOT A RESULT",
                 source=f"Pauses rated by {who}; python -m lmf.final_test, labels SHA-256 {sha[:16]}, intervals over speakers", **demo)
+    demo["ratingSource"] = "ai-rated" if who.startswith("AI") else "human-rated"     # the demo page needs this field
     demo = json.dumps(demo, indent=1)
     tmp = out.with_name(out.name + "_unfinished")
     for f in (out, tmp):
