@@ -55,9 +55,10 @@ def test_demo():
                 expect(page.locator("#score")).to_contain_text("90%")
                 upload("#clip-file", {**invented,"duration":-2})
                 expect(page.locator("#error")).to_contain_text("Could not load clip")
-                result={"split":"held-out","source":"Synthetic UI test only","series":[{"name":"Timer","points":[{"delay":.7,"rate":.5,"low":.4,"high":.6}]},{"name":"Adaptive","points":[{"delay":.7,"rate":.3,"low":.2,"high":.4}]}],"headline":{"system":"Adaptive","delay":.7,"rate":.3,"detail":"Synthetic UI test only"}}
+                result={"split":"held-out","ratingSource":"ai-rated","source":"Synthetic UI test only","series":[{"name":"Timer","points":[{"delay":.7,"rate":.5,"low":.4,"high":.6}]},{"name":"Adaptive","points":[{"delay":.7,"rate":.3,"low":.2,"high":.4}]}],"headline":{"system":"Adaptive","delay":.7,"rate":.3,"detail":"Synthetic UI test only"}}
                 upload("#results-file",result)
                 expect(page.locator("#headline")).to_have_text("30.0%")
+                expect(page.locator("#headline-label")).to_contain_text("AI-RATED")
                 expect(page.locator("#curve")).to_contain_text("Mean delay after a real ending (seconds)")
                 expect(page.locator("#headline-detail")).to_contain_text("mean delay")
                 expect(page.locator("#curve-table tbody tr")).to_have_count(2)
