@@ -127,6 +127,15 @@ See the [fixed rule](https://github.com/mattia321/let-me-finish/blob/main/docs/d
 
 The preliminary train/dev observations come from the [50-candidate ear check](https://github.com/mattia321/let-me-finish/blob/main/docs/experiments/2026-12-24-1743-mattia-ear-check.md), not the frozen test set. Of 28 judged blocks, the 0.7 s timer ended 20, and Smart Turn ended 2 once or 3 when polled repeatedly. One human checked AI-assisted labels, 34 non-blind; this is not a matched-delay result. The final evaluation should report the actual number of eligible labels and speakers, all blocks and silent blocks, genuine endings, reply delay, uncertainty, the scoring rule and model artifact revision or hash. Never import individual test scores before the labels are frozen.
 
+A separate, automatically detected speaker-change analysis found 778 candidate
+endings across 78 podcast episodes. Smart Turn recognised 372/778 (48%,
+95% episode-resampled interval 44–52%) at 0.2 s. With the 3 s fallback, the
+calculated mean wait was 1.66 s, assuming nobody else speaks during the wait.
+These endings were not checked by human listeners; speaker changes can include
+interruptions. This is a secondary latency estimate, not the final labelled
+block benchmark or a matched-delay performance claim.
+[Experiment](https://github.com/mattia321/let-me-finish/blob/mattia/pause-finder/docs/experiments/2026-12-26-1342-mattia-reply-delay.md).
+
 ## Video plan
 
 See [VIDEO-SCRIPT.md](VIDEO-SCRIPT.md). Use a permission-cleared clip and measured
