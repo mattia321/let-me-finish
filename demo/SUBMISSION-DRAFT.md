@@ -51,6 +51,15 @@ above therefore motivates further evaluation; it does not establish a general
 or matched-delay performance advantage. AI ratings missed 5 of 13 blocks among
 the hardest exploratory pauses; AI-rated results are not human ground truth.
 
+A separate, automatically detected speaker-change analysis found 778 candidate
+endings across 78 podcast episodes. Smart Turn recognised 372/778 (48%,
+95% episode-resampled interval 44–52%) at 0.2 s. With the 3 s fallback, the
+calculated mean wait was 1.66 s, assuming nobody else speaks during the wait.
+These endings were not checked by human listeners; speaker changes can include
+interruptions. This is a secondary latency estimate, not the final labelled
+block benchmark or a matched-delay performance claim.
+[Experiment](https://github.com/mattia321/let-me-finish/blob/mattia/pause-finder/docs/experiments/2026-12-26-1342-mattia-reply-delay.md).
+
 ## Limitations
 Podcast pauses differ from short voice commands. Not all stuttering blocks
 are silent or detectable by VAD; block versus natural pause and audible versus
