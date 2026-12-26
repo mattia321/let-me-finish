@@ -12,7 +12,7 @@ Nothing in `data/` except this file is committed. Each person keeps the actual f
 | Whisper-tiny | Frozen speech encoder (check 2 only) | https://github.com/openai/whisper, https://huggingface.co/openai/whisper-tiny | MIT (GitHub), Apache-2.0 (Hugging Face copy) | Claude for Mattia, 2026-12-22 |
 | Silero VAD | Voice activity detection, baseline | https://github.com/snakers4/silero-vad | MIT | Claude for Mattia, 2026-12-22 (repo license) |
 | Smart Turn v3.2 | Endpointing baseline | https://github.com/pipecat-ai/smart-turn, https://huggingface.co/pipecat-ai/smart-turn-v3 | BSD-2-Clause | Claude for Mattia, 2026-12-22 (repo license) |
-| Smart Turn data v3.2 | One test file, to check our setup against the published accuracy | https://huggingface.co/datasets/pipecat-ai/smart-turn-data-v3.2-test | CC BY 4.0 | ? (train set checked 2026-12-22) |
+| Smart Turn data v3.2 | One test file, to check our setup against the published accuracy | https://huggingface.co/datasets/pipecat-ai/smart-turn-data-v3.2-test | CC BY 4.0 | Claude for Mattia, 2026-12-26 (dataset page) |
 | pyannote speaker-diarization-community-1 | Finding real turn endings | https://huggingface.co/pyannote/speaker-diarization-community-1 | CC BY 4.0, gated: a person must accept the terms | Mattia accepted the terms, 2026-12-24 |
 
 ## Folder layout (local, ignored by git)
