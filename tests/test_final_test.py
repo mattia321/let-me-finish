@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from lmf.demo_clip import decide, join, outcome
+from lmf.endings import changes
 from lmf.final_test import interval, report, smart_cuts, smart_delay, timer_cuts
 
 
@@ -48,3 +49,8 @@ def test_demo_clip_decisions():
     assert smart == pytest.approx(4.2) and outcome(smart, speech) == "done" and len(scores) == 2
     assert decide(speech, 8.0, lambda t: 0.1)[1] == pytest.approx(7.0)      # the 3 s limit
     assert decide(speech, 5.0, lambda t: 0.1)[1] is None
+
+
+def test_endings_need_two_people_with_real_turns():
+    turns = [(0, 3, "a"), (3.2, 5, "a"), (6, 6.5, "b"), (7, 12, "a"), (13, 18, "b")]
+    assert changes(turns) == [(12, 13)]      # "b" at 6 s is only a short "mm-hm"

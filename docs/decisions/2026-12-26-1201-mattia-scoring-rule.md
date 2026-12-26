@@ -1,6 +1,6 @@
 # Decision: how the final test is scored
 
-- **Date / author:** 2026-12-26 12:15, mattia (Claude Code)
+- **Date / author:** 2026-12-26 12:01, mattia (Claude Code)
 - **Agreed by:** Mattia's agent, under version B; Lars informed
 - **Status:** fixed. No test label had arrived and no test pause had been scored when this was written.
 
@@ -24,3 +24,8 @@
 ## Rehearsal
 The same code on the 50 ear-check pauses (train and dev speakers) gives the known counts: timer 20 of 28, Smart Turn 2 of 28.
 It is a check of the code, not a new result.
+
+## Second estimate of the delay (added 12:10, also before any test label or score)
+Few test pauses will be real endings. `lmf.endings` therefore also finds endings by speaker detection: one person speaks at
+least 2 s, then silence, then another person at least 2 s; test episodes only, at most 10 per episode, intervals over episodes.
+The hand-labelled endings stay the main number; this one is shown next to it, whatever it says.

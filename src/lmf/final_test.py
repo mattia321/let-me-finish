@@ -1,6 +1,6 @@
 """Version B, final test: how often does each system end the turn during a block, and how long does it wait after an ending?
 
-The rules are fixed in docs/decisions/2026-12-26-1215-mattia-scoring-rule.md. Run once, after the labels are frozen.
+The rules are fixed in docs/decisions/2026-12-26-1201-mattia-scoring-rule.md. Run once, after the labels are frozen.
 
   python -m lmf.final_test hash <labels.csv>                         checks the file and prints its SHA-256
   python -m lmf.final_test score <labels.csv> [<second-person.csv>]  only if that hash is in a file in docs/decisions
