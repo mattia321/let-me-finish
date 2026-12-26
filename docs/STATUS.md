@@ -8,7 +8,7 @@ Shared file. **Edit only your own rows**, pull right before and push right after
 ## Now
 | Person | Working on | Since | Blocked by |
 |---|---|---|---|
-| Mattia | Final test is ready to run; README; delay from speaker detection | Dec 26 | Test labels |
+| Mattia | Final test done (AI-rated), README final; waiting for recordings and human ratings | Dec 26 | Lars: recordings, demo PR |
 | Lars | — | — | — |
 
 ## Ownership (one owner per area; to be agreed by both, then fill in)
