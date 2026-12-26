@@ -21,8 +21,10 @@ it does not run live inference. The built-in demonstration is illustrative.
 ## How we built it
 Silero VAD finds candidate pauses in SEP-28k podcast speech. Our planned final
 protocol holds out speakers, caps candidates per speaker, randomises clips and
-asks human listeners to label pauses without seeing detector scores. Labels
-must be frozen before scoring. The protocol sweeps silence timeouts from
+collects human labels and, if needed, a separate AI-rated fallback without seeing detector scores. Labels
+must be frozen before scoring. The team plans to use human ratings as the primary
+result if at least 150 are available; otherwise report the primary result explicitly
+as AI-rated, with any human subset and agreement separately. The protocol sweeps silence timeouts from
 0.3–5 seconds. Smart Turn is asked once at 0.2 s into silence, ends if P(finished) > 0.5,
 and otherwise ends after 3 s of silence (varied 1–5 s for the curve). We measure
 block cut-offs and mean delay after a real ending; the mean captures missed endings. Completion of this final
@@ -46,7 +48,8 @@ measure the existing open detector.
 
 We have not verified a final frozen-test result. The exploratory comparison
 above therefore motivates further evaluation; it does not establish a general
-or matched-delay performance advantage.
+or matched-delay performance advantage. AI ratings missed 5 of 13 blocks among
+the hardest exploratory pauses; AI-rated results are not human ground truth.
 
 ## Limitations
 Podcast pauses differ from short voice commands. Not all stuttering blocks
