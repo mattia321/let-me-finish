@@ -10,6 +10,35 @@ model output. Version B compares a fixed silence timer with open Pipecat Smart
 Turn v3.2; Let Me Finish is the benchmark, not a new trained model. No private audio or test data are bundled. This is suitable for
 testing the UI while the evaluation is still pending.
 
+## Judge source entry point
+
+This branch contains the replay UI, not the evaluation implementation. Until
+the two branches are integrated by the team, use these two source entry points:
+
+- [Browser demo and tests (lars/web-demo)](https://github.com/mattia321/let-me-finish/tree/lars/web-demo/demo).
+- [Pause extraction and Smart Turn implementation (mattia/pause-finder)](https://github.com/mattia321/let-me-finish/tree/mattia/pause-finder/src/lmf), including
+  [the exploratory experiment](https://github.com/mattia321/let-me-finish/blob/mattia/pause-finder/docs/experiments/2026-12-24-1743-mattia-ear-check.md).
+
+To reproduce the UI from a fresh clone (repository access required):
+
+    git clone --branch lars/web-demo https://github.com/mattia321/let-me-finish.git
+    cd let-me-finish
+    python -m http.server 8000 --directory demo
+
+The open-model wrapper is on `mattia/pause-finder`, in `src/lmf/smart_turn.py`.
+The exploratory experiment names commit `0c80849` and the command
+`python -m lmf.earcheck <person.csv> <ai.csv> <final.csv>`, with
+`PYTHONPATH=src` and `LMF_DATA` set. The private inputs are excluded from
+the repository; the full exploratory metrics cannot be regenerated from the
+public code alone. Final test aggregates and an end-to-end scoring command are
+not verified yet.
+
+Before submission, the team must integrate or clearly link both source branches,
+pin the actual model artifact used, and verify judge access to the chosen source
+entry point. The [official requirements](https://forgehacks-december-2026.devpost.com/#requirements)
+allow a private repository shared with the designated organizer as an alternative
+to public source. Do not change visibility or grant access without team approval.
+
 ## Evaluation integration
 
 After the test set is frozen and the final run is complete, the evaluator can
