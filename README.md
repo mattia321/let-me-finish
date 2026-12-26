@@ -15,16 +15,25 @@ open benchmark that shows what that choice means for people who stutter.
 ForgeHacks December 2026 · AI for Social Good · Mattia and Lars
 
 ## Result
-<!-- RESULT: replaced once by the final test -->
-**Preliminary, from 28 blocks we checked by ear (not the final test):**
+<!-- RESULT: final test, scored once -->
+**Final test, AI-rated: 123 blocks from 55 speakers we had never used before.** An AI that listens to audio labelled every pause. We
+have not checked these labels by ear. As a rough check, they follow the dataset's human annotators: the AI called 25% of the pauses a
+block where none of three annotators heard one in the clip, and 79% where all three did.
 
-| System | Blocks it cuts off | 95% interval |
-|---|---|---|
-| Timer, 0.7 s of silence | 20 of 28 (71%) | 51 to 87% |
-| [Smart Turn v3.2](https://github.com/pipecat-ai/smart-turn), an open turn detector, asked once at 0.2 s | 2 of 28 (7%) | 1 to 24% |
+| System | Blocks it cuts off | 95% interval | Mean wait after a real ending |
+|---|---|---|---|
+| Timer, 0.7 s of silence | 74 of 123 (60%) | 49 to 70% | 0.70 s |
+| [Smart Turn v3.2](https://github.com/pipecat-ai/smart-turn), an open turn detector, as shipped in Pipecat | 12 of 123 (10%) | 5 to 16% | 1.33 s or 1.66 s* |
+| Timer that waits as long as Smart Turn, 1.33 s | 21 of 123 (17%) | 10 to 26% | 1.33 s |
+| Timer that waits as long as Smart Turn, 1.66 s | 12 of 123 (10%) | 3 to 18% | 1.66 s |
 
-One person made these labels with help from an AI, and most were not blind. Details:
-[ear check](docs/experiments/2026-12-24-1743-mattia-ear-check.md).
+- **A short timer is a bad choice.** At 0.7 s it ended most blocks; Smart Turn ended 50 percentage points fewer (39 to 60).
+- **But Smart Turn's gain may come from waiting longer.** Against a timer with the same average wait, we found no clear advantage:
+  7 points (-2 to +17) at 1.33 s, 0 points (-9 to +9) at 1.66 s.
+- **Waiting has a price.** In both estimates, Smart Turn missed 40 to 52% of real endings at first, and then the person waits 3 s.
+
+\* 1.33 s from 57 AI-labelled endings, 1.66 s from [778 endings found by speaker detection](docs/experiments/2026-12-26-1342-mattia-reply-delay.md),
+which nobody checked by ear. All numbers, including shorter time limits: [final test](docs/experiments/2026-12-26-1616-mattia-final-test.md).
 <!-- /RESULT -->
 
 ## How the benchmark works
@@ -32,8 +41,9 @@ One person made these labels with help from an AI, and most were not blind. Deta
    and its [extended speaker labels](https://github.com/th-nuernberg/ml-stuttering-events-dataset-extended)) and let
    [Silero VAD](https://github.com/snakers4/silero-vad) find silences of at least 0.3 s.
 2. **Listen.** SEP-28k labels whole 3-second clips, not pauses. In our ear check only 28 of 50 pauses in "block" clips were
-   blocks. So people label each test pause by ear, without seeing any system's answer: silent block, audible block, natural pause
-   or real ending.
+   blocks. So each test pause is labelled by ear, without seeing any system's answer: silent block, audible block, natural pause
+   or real ending. For this result an AI did that: two raters per pause, a third where they disagreed (42 of 300). We had planned
+   human labels and [changed that](docs/decisions/2026-12-26-1242-mattia-ai-rates-the-test.md) before scoring.
 3. **Freeze, then score once.** 300 pauses from 83 speakers whom we never used before, at most 15 per speaker. The label file's
    hash and the [scoring rule](docs/decisions/2026-12-26-1201-mattia-scoring-rule.md) are committed before the only run.
 4. **Measure both sides.** Waiting longer always cuts off fewer people. So we report how often a system ends the turn during a
@@ -68,7 +78,7 @@ Set `LMF_DATA` to a folder outside the repo, `PYTHONPATH=src`, then:
 | Find pauses | `python -m lmf.pauses` |
 | Check our Smart Turn setup against its published accuracy | `python -m lmf.check_smart_turn` |
 | Make the listening page for the test | `python -m lmf.listen test` |
-| Score frozen labels once | `python -m lmf.final_test score labels.csv` |
+| Score frozen labels once | `python -m lmf.final_test score labels.csv "who rated"` |
 | Tests | `python -m pytest` |
 
 ## What did not work
@@ -82,7 +92,9 @@ so part of the gain may come from the recordings and not from the speech. We do 
 - Podcast talk is not the same as speaking a command to an assistant.
 - We only see blocks with a silence of at least 0.3 s. Many blocks have sound, and repetitions are not covered.
 - Telling a block from a thinking pause by ear is hard. In our ear check, a person and an AI agreed on "block or not" for 11 of
-  the 16 hardest pauses. The final labels come from people only.
+  the 16 hardest pauses, and the AI missed 5 of 13 blocks. **The final labels come from that AI**, so the result needs a human check.
+- Blocks were not cut off more often than natural pauses in the same speech (timer 60% against 59%, Smart Turn 10% against 14%).
+  We measure pauses in the speech of people who stutter, not an effect of blocks alone.
 - We test one timer rule and one open model with its default settings, not Siri, Alexa or any other product.
 - People who stutter did not take part in building this. That is the first thing we would change next.
 
