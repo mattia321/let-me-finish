@@ -54,6 +54,21 @@ change repository visibility or grant access without team approval.
 
 ## Evaluation integration
 
+On every page load, the demo reads `demo-results.json` from the same directory.
+The committed pending marker is not a result. Replace it only with authorized
+final aggregates; the file must explicitly specify `ratingSource` as
+`"human-rated"` or `"ai-rated"`. No private labels, audio, or predictions in this
+file. Manual imports remain available and override the automatic load. Old
+manual JSON without that field is marked "Rating source unspecified"; it must
+not be used as the submission default. Serve the page with the HTTP command
+above so the local JSON can load.
+
+Mattia’s final-test plan uses human ratings as the primary result if at least
+150 are available; otherwise the primary result is explicitly AI-rated. Any
+human subset and agreement are reported separately. AI missed 5 of 13 hard
+blocks in the earlier ear check, so the fallback cannot establish human ground
+truth. Only use the actual coverage and provenance from the final report.
+
 After the test set is frozen and the final run is complete, the evaluator can
 supply an authorised clip's precomputed output through **Load evaluated clip**.
 JSON format (example uses invented timestamps strictly to document the schema):
@@ -86,6 +101,7 @@ For **Load evaluator results**, use evaluator-produced JSON:
 
     {
       "split": "held-out",
+      "ratingSource": "human-rated",
       "source": "Experiment path, commit, test set hash and speaker-resampling method",
       "series": [
         {"name":"Fixed timer","points":[{"delay":0.7,"rate":0.5,"low":0.4,"high":0.6}]},
@@ -97,7 +113,7 @@ For **Load evaluator results**, use evaluator-produced JSON:
 The values above are schema examples, **not experimental results**. Delay is
 mean delay after a real ending in seconds; rate, low and high are proportions (0–1).
 Require a source, real speaker-held-out comparison, and 95% confidence intervals
-before publishing. The optional headline must match a curve point. No held-out
+before publishing. Confirm the actual rating source before setting `ratingSource`. The optional headline must match a curve point. No held-out
 data, weights, names, or voices should be committed. Export only approved
 aggregate statistics and explicitly permitted demo material.
 
