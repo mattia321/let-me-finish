@@ -105,27 +105,32 @@
   function svg(tag,attrs={},value){const el=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(value!==undefined)el.textContent=value;return el}
   function drawResults(r,origin="Imported"){
     const rating=ratingLabels[r.ratingSource]||"Rating source unspecified";
-    const maxX=Math.max(.7,...r.series.flatMap(s=>s.points.map(p=>p.delay))), x=d=>55+d/maxX*580, y=d=>240-d*205;
+    const maxX=Math.max(.7,...r.series.flatMap(s=>s.points.map(p=>p.delay))), x=d=>80+d/maxX*555, y=d=>240-d*205;
     const chart=svg("svg",{viewBox:"0 0 690 295",class:"chart",role:"img","aria-label":"Held-out cut-off versus mean delay after real endings, with 95 percent intervals"});
-    for(let i=0;i<=4;i++){let v=i/4;chart.append(svg("line",{x1:55,x2:635,y1:y(v),y2:y(v),stroke:"#dce3da"}),svg("text",{x:45,y:y(v)+4,"text-anchor":"end","font-size":11,fill:"#52615b"},Math.round(v*100)+"%"))}
+    for(let i=0;i<=4;i++){let v=i/4;chart.append(svg("line",{x1:80,x2:635,y1:y(v),y2:y(v),stroke:"#dce3da"}),svg("text",{x:70,y:y(v)+4,"text-anchor":"end","font-size":11,fill:"#52615b"},Math.round(v*100)+"%"))}
     for(let i=0;i<=4;i++){let v=maxX*i/4;chart.append(svg("text",{x:x(v),y:258,"text-anchor":"middle","font-size":11,fill:"#52615b"},v.toFixed(1)))}
     chart.append(svg("text",{x:345,y:282,"text-anchor":"middle","font-size":12,fill:"#52615b"},"Mean delay after a real ending (seconds)"));
     const table=document.createElement("table");const caption=document.createElement("caption");caption.textContent=rating+" held-out results · mean delay and block cut-offs";table.append(caption);const header=table.createTHead().insertRow();["System","Mean delay","Cut-offs","95% CI"].forEach(t=>{const th=document.createElement("th");th.textContent=t;header.append(th)});
     const body=table.createTBody(), pct=v=>(100*v).toFixed(1)+"%";
+    const legend=[];
     r.series.forEach((s,i)=>{
       const c=colors[i];chart.append(svg("polyline",{points:s.points.map(p=>x(p.delay)+","+y(p.rate)).join(" "),fill:"none",stroke:c,"stroke-width":2.5}));
       for(const p of s.points){chart.append(svg("line",{x1:x(p.delay),x2:x(p.delay),y1:y(p.high),y2:y(p.low),stroke:c,"stroke-width":1.5}),svg("circle",{cx:x(p.delay),cy:y(p.rate),r:3.5,fill:c}));const row=body.insertRow();[s.name,p.delay.toFixed(2)+" s",pct(p.rate),pct(p.low)+"–"+pct(p.high)].forEach(t=>{row.insertCell().textContent=t})}
-      chart.append(svg("text",{x:60+i*150,y:18,"font-size":11,fill:c},s.name))
+      const key=document.createElement("span");key.style.color=c;key.textContent="● "+s.name;legend.push(key)
     });
-    $("curve").replaceChildren(chart);$("curve").setAttribute("aria-label",rating+" held-out evaluation with cut-off versus mean delay after real endings");$("curve-table").replaceChildren(table);
+    $("chart-legend").replaceChildren(...legend);$("curve").replaceChildren(chart);$("curve").setAttribute("aria-label",rating+" held-out evaluation with cut-off versus mean delay after real endings");$("curve-table").replaceChildren(table);
     $("curve-source").textContent=rating+" · "+r.source;$("results-state").textContent=origin+" held-out results · "+rating+" · evaluator-supplied";
+    // The fixed comparison cards describe only Mattia's verified AI-rated run.
+    // Never mix them with manual imports or a future replacement bundle.
+    const finalRun=origin==="Bundled"&&r.ratingSource==="ai-rated"&&r.source.includes("52b24c1bd658f33b")&&r.headline?.rate===0.0976&&r.headline?.delay===1.3298&&r.series.some(s=>s.name==="Silence timer"&&s.points.some(p=>p.delay===0.7&&p.rate===0.6016));
+    $("bundled-summary").hidden=!finalRun;$("imported-summary").hidden=finalRun;
     $("headline-label").textContent="BENCHMARK · HELD-OUT · "+rating.toUpperCase();
     $("headline").textContent=r.headline?pct(r.headline.rate):"—";$("headline-detail").textContent=rating+" · "+(r.headline?r.headline.system+" at "+r.headline.delay.toFixed(2)+" s mean delay · "+r.headline.detail:"See the curves and confidence intervals.");
   }
   $("results-btn").addEventListener("click",()=>$("results-file").click());
   $("results-file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;manualResultsRequested=true;try{if(f.size>2e6)throw Error("Results JSON is too large.");drawResults(validateResults(JSON.parse(await f.text())));$("results-error").hidden=true;$("results-error").textContent=""}catch(err){$("results-error").hidden=false;$("results-error").textContent="Could not load results: "+err.message}finally{e.target.value=""}});
   async function loadBundledResults(){
-    // This file is a pending marker until the team supplies authorized aggregates.
+    // This file contains the team’s verified aggregate results (or a pending marker).
     // Never replace a manual import that arrived during the network request.
     try{
       const response=await fetch("./demo-results.json",{cache:"no-store"});
