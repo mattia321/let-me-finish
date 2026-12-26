@@ -8,7 +8,7 @@ Shared file. **Edit only your own rows**, pull right before and push right after
 ## Now
 | Person | Working on | Since | Blocked by |
 |---|---|---|---|
-| Mattia | Audio download, pause finder, timer and Smart Turn baselines (plan: branch `mattia/plan`) | Dec 22 | — |
+| Mattia | Version B (benchmark): scoring rule, reply delay on real endings | Dec 24 | Test labels |
 | Lars | — | — | — |
 
 ## Ownership (one owner per area; to be agreed by both, then fill in)
@@ -27,9 +27,9 @@ Status: `todo`, `doing`, `done`, `blocked`. Add tasks as new rows; change only r
 | # | Task | Owner | Status | Notes |
 |---|---|---|---|---|
 | 1 | Agree the ownership table and who has which machine/GPU | both | todo | |
-| 2 | Run the SEP-28k download script; count episodes and block-labelled clips | Mattia | doing | 208 of 385 episodes answer, about 2,130 block clips |
-| 3 | Measure how often a 0.7 s timeout and Smart Turn cut off real blocks | Mattia | doing | Check 1, Tue 21:00 |
-| 4 | Logistic regression on Whisper-tiny features vs. silence length alone, on real pauses | Mattia | todo | Check 2, Wed 15:00 |
+| 2 | Run the SEP-28k download script; count episodes and block-labelled clips | Mattia | done | 220 of 385 episodes, 2,291 block clips |
+| 3 | Measure how often a 0.7 s timeout and Smart Turn cut off real blocks | Mattia | done | Ear check: 28 of 50 are blocks; timer ends 20, Smart Turn 2 to 3. Points to version B (branch `mattia/pause-finder`) |
+| 4 | Logistic regression on Whisper-tiny features vs. silence length alone, on real pauses | Mattia | done | Passes the limit, but the control does not (branch `mattia/check2`); not used in version B |
 | 5 | Verify the claims listed in OVERVIEW.md (Apple figure, prevalence, licenses) | Mattia | doing | Sources into data/README.md and the README |
 | 6 | Decide the training data (real SEP-28k pauses, spliced LibriSpeech, or both) | both | todo | Write a decision file |
 | 7 | Decide whether to ask people who stutter to record commands (consent form first) | both | todo | |
