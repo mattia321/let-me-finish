@@ -58,15 +58,21 @@ async function upload(id,body){const f={size:100,text:async()=>JSON.stringify(bo
   assert.match(el("headline-label").textContent,/HUMAN-RATED/);
   assert.ok(el("curve").children[0].children.some(c=>c.textContent==="Mean delay after a real ending (seconds)"));
   assert.match(html,/0.2 s into silence/);
-  assert.match(html,/2 of 28 blocks when asked once/);
+  assert.match(html,/74 of 123 blocks ended/);
+  assert.match(html,/At equal wait, no clear advantage/);
+  assert.equal(el("bundled-summary").hidden,true);
   await upload("results-file",{...results,split:"train"});assert.match(el("results-error").textContent,/Could not load results/);
   // Reinitialize in a separate mock context to exercise startup fetch.
   const settle=()=>new Promise(resolve=>setImmediate(resolve));
-  const bundled={...results,ratingSource:"ai-rated"};
+  const bundled=JSON.parse(fs.readFileSync(path.join(__dirname,"demo-results.json"),"utf8"));
   vm.runInNewContext(script,{...base,fetch:async()=>({ok:true,text:async()=>JSON.stringify(bundled)})});
   await settle();assert.match(el("results-state").textContent,/Bundled.*AI-rated/);
   assert.match(el("headline-label").textContent,/AI-RATED/);
   assert.match(el("headline-detail").textContent,/AI-rated/);
+  assert.equal(el("headline").textContent,"9.8%");
+  assert.equal(el("bundled-summary").hidden,false);
+  assert.equal(el("imported-summary").hidden,true);
+  assert.equal(el("chart-legend").children.length,2);
   const before=el("headline").textContent;
   vm.runInNewContext(script,{...base,fetch:async()=>({ok:true,text:async()=>JSON.stringify({status:"pending"})})});
   await settle();assert.equal(el("headline").textContent,before);
@@ -77,5 +83,7 @@ async function upload(id,body){const f={size:100,text:async()=>JSON.stringify(bo
   await upload("results-file",results);
   resolveFetch({ok:true,text:async()=>JSON.stringify(bundled)});await settle();
   assert.match(el("results-state").textContent,/Imported.*Human-rated/);
+  assert.equal(el("bundled-summary").hidden,true);
+  assert.equal(el("imported-summary").hidden,false);
   console.log("Demo logic and bundled-results checks passed.");
 })().catch(err=>{console.error(err);process.exitCode=1});
