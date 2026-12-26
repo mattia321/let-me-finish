@@ -92,32 +92,58 @@
     }catch(err){clearAudio();showError("Could not attach audio: "+(err.message||"unsupported format"))}finally{e.target.value="";render()}
   });
   const colors=["#a5442d","#708179","#27674c","#394e95"];
+  const ratingLabels={"human-rated":"Human-rated","ai-rated":"AI-rated"};
+  let manualResultsRequested=false;
   function validateResults(r){
     if(!r||r.split!=="held-out"||!shortText(r.source,500)||!Array.isArray(r.series)||r.series.length<2||r.series.length>4)throw Error("Expected held-out results with source and 2–4 systems.");
+    if(r.ratingSource!==undefined&&!Object.hasOwn(ratingLabels,r.ratingSource))throw Error("Invalid rating source.");
     const keys=new Set();for(const s of r.series){if(!shortText(s.name,60)||keys.has(s.name)||!Array.isArray(s.points)||s.points.length<1||s.points.length>80)throw Error("Invalid curve series.");keys.add(s.name);
       let last=-1;for(const p of s.points){if(!isNum(p.delay)||p.delay<0||p.delay>30||p.delay<=last||!isNum(p.rate)||!isNum(p.low)||!isNum(p.high)||p.low<0||p.high>1||p.low>p.rate||p.rate>p.high)throw Error("Invalid curve point or confidence interval.");last=p.delay}}
     if(r.headline!==undefined){const h=r.headline;if(!shortText(h.system,60)||!keys.has(h.system)||!isNum(h.rate)||h.rate<0||h.rate>1||!isNum(h.delay)||h.delay<0||h.delay>30||!shortText(h.detail,500))throw Error("Invalid headline.");const match=r.series.find(s=>s.name===h.system).points.some(p=>Math.abs(p.delay-h.delay)<1e-8&&Math.abs(p.rate-h.rate)<1e-8);if(!match)throw Error("Headline must match a curve point.")}
     return r;
   }
   function svg(tag,attrs={},value){const el=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(value!==undefined)el.textContent=value;return el}
-  function drawResults(r){
+  function drawResults(r,origin="Imported"){
+    const rating=ratingLabels[r.ratingSource]||"Rating source unspecified";
     const maxX=Math.max(.7,...r.series.flatMap(s=>s.points.map(p=>p.delay))), x=d=>55+d/maxX*580, y=d=>240-d*205;
     const chart=svg("svg",{viewBox:"0 0 690 295",class:"chart",role:"img","aria-label":"Held-out cut-off versus mean delay after real endings, with 95 percent intervals"});
     for(let i=0;i<=4;i++){let v=i/4;chart.append(svg("line",{x1:55,x2:635,y1:y(v),y2:y(v),stroke:"#dce3da"}),svg("text",{x:45,y:y(v)+4,"text-anchor":"end","font-size":11,fill:"#52615b"},Math.round(v*100)+"%"))}
     for(let i=0;i<=4;i++){let v=maxX*i/4;chart.append(svg("text",{x:x(v),y:258,"text-anchor":"middle","font-size":11,fill:"#52615b"},v.toFixed(1)))}
     chart.append(svg("text",{x:345,y:282,"text-anchor":"middle","font-size":12,fill:"#52615b"},"Mean delay after a real ending (seconds)"));
-    const table=document.createElement("table");const header=table.createTHead().insertRow();["System","Mean delay","Cut-offs","95% CI"].forEach(t=>{const th=document.createElement("th");th.textContent=t;header.append(th)});
+    const table=document.createElement("table");const caption=document.createElement("caption");caption.textContent=rating+" held-out results · mean delay and block cut-offs";table.append(caption);const header=table.createTHead().insertRow();["System","Mean delay","Cut-offs","95% CI"].forEach(t=>{const th=document.createElement("th");th.textContent=t;header.append(th)});
     const body=table.createTBody(), pct=v=>(100*v).toFixed(1)+"%";
     r.series.forEach((s,i)=>{
       const c=colors[i];chart.append(svg("polyline",{points:s.points.map(p=>x(p.delay)+","+y(p.rate)).join(" "),fill:"none",stroke:c,"stroke-width":2.5}));
       for(const p of s.points){chart.append(svg("line",{x1:x(p.delay),x2:x(p.delay),y1:y(p.high),y2:y(p.low),stroke:c,"stroke-width":1.5}),svg("circle",{cx:x(p.delay),cy:y(p.rate),r:3.5,fill:c}));const row=body.insertRow();[s.name,p.delay.toFixed(2)+" s",pct(p.rate),pct(p.low)+"–"+pct(p.high)].forEach(t=>{row.insertCell().textContent=t})}
       chart.append(svg("text",{x:60+i*150,y:18,"font-size":11,fill:c},s.name))
     });
-    $("curve").replaceChildren(chart);$("curve").setAttribute("aria-label","Held-out evaluation with cut-off versus mean delay after real endings, source supplied by evaluator");$("curve-table").replaceChildren(table);
-    $("curve-source").textContent=r.source;$("results-state").textContent="Imported held-out results · not independently verified";
-    $("headline").textContent=r.headline?pct(r.headline.rate):"—";$("headline-detail").textContent=r.headline?r.headline.system+" at "+r.headline.delay.toFixed(2)+" s mean delay · "+r.headline.detail:"See the imported curves and confidence intervals.";
+    $("curve").replaceChildren(chart);$("curve").setAttribute("aria-label",rating+" held-out evaluation with cut-off versus mean delay after real endings");$("curve-table").replaceChildren(table);
+    $("curve-source").textContent=rating+" · "+r.source;$("results-state").textContent=origin+" held-out results · "+rating+" · evaluator-supplied";
+    $("headline-label").textContent="BENCHMARK · HELD-OUT · "+rating.toUpperCase();
+    $("headline").textContent=r.headline?pct(r.headline.rate):"—";$("headline-detail").textContent=rating+" · "+(r.headline?r.headline.system+" at "+r.headline.delay.toFixed(2)+" s mean delay · "+r.headline.detail:"See the curves and confidence intervals.");
   }
   $("results-btn").addEventListener("click",()=>$("results-file").click());
-  $("results-file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>2e6)throw Error("Results JSON is too large.");drawResults(validateResults(JSON.parse(await f.text())));$("results-error").hidden=true;$("results-error").textContent=""}catch(err){$("results-error").hidden=false;$("results-error").textContent="Could not load results: "+err.message}finally{e.target.value=""}});
+  $("results-file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;manualResultsRequested=true;try{if(f.size>2e6)throw Error("Results JSON is too large.");drawResults(validateResults(JSON.parse(await f.text())));$("results-error").hidden=true;$("results-error").textContent=""}catch(err){$("results-error").hidden=false;$("results-error").textContent="Could not load results: "+err.message}finally{e.target.value=""}});
+  async function loadBundledResults(){
+    // This file is a pending marker until the team supplies authorized aggregates.
+    // Never replace a manual import that arrived during the network request.
+    try{
+      const response=await fetch("./demo-results.json",{cache:"no-store"});
+      if(!response.ok)return;
+      const json=await response.text();
+      if(json.length>2e6)throw Error("Results JSON is too large.");
+      const r=JSON.parse(json);
+      if(r?.status==="pending"||manualResultsRequested)return;
+      validateResults(r);
+      if(!Object.hasOwn(ratingLabels,r.ratingSource))throw Error("Bundled results must specify human-rated or ai-rated.");
+      drawResults(r,"Bundled");
+    }catch(err){
+      if(!manualResultsRequested && location.protocol!=="file:"){
+        $("results-error").hidden=false;
+        $("results-error").textContent="Bundled results unavailable. You can still load evaluator results manually.";
+      }
+    }
+  }
   setClip(fixture.block,true);
+  if(typeof fetch==="function")void loadBundledResults();
 })();
