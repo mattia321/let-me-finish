@@ -8,18 +8,18 @@ Open http://localhost:8000. No npm, server API, microphone, credentials, or netw
 dependency. The default preview is a **scripted illustration**, not measured
 model output. Version B compares a fixed silence timer with open Pipecat Smart
 Turn v3.2; Let Me Finish is the benchmark, not a new trained model. No private audio or test data are bundled. This is suitable for
-testing the UI while the evaluation is still pending.
+viewing the final AI-rated aggregate and testing the UI.
 
 ## Judge source entry point
 
 The browser replay is on this branch. The benchmark implementation, scoring
 rule, and project README are now on [main](https://github.com/mattia321/let-me-finish/tree/main)
-(merged PR #3). Use these source entry points until the team's demo PR is merged:
+(merged PRs #3 and #4). Use these source entry points until the team's demo PR is merged:
 
 - [Browser demo and tests](https://github.com/mattia321/let-me-finish/tree/lars/web-demo/demo).
 - [Benchmark source](https://github.com/mattia321/let-me-finish/tree/main/src/lmf),
   [scoring rule](https://github.com/mattia321/let-me-finish/blob/main/docs/decisions/2026-12-26-1201-mattia-scoring-rule.md)
-  and [exploratory experiment](https://github.com/mattia321/let-me-finish/blob/main/docs/experiments/2026-12-24-1743-mattia-ear-check.md).
+  and [final experiment](https://github.com/mattia321/let-me-finish/blob/main/docs/experiments/2026-12-26-1616-mattia-final-test.md).
 
 From a clean clone (repository access required):
 
@@ -44,8 +44,7 @@ only for an actual team-made simulated recording. No audio is committed.
 The exploratory experiment names commit `0c80849` and the command
 `python -m lmf.earcheck <person.csv> <ai.csv> <final.csv>`. Its private inputs
 are excluded. Final scoring is implemented in main as
-`python -m lmf.final_test score labels.csv`, which must only run once after the
-human labels are frozen. Final results are not yet verified.
+`python -m lmf.final_test score <labels.csv> <rating-source>`, which was run once after the AI labels were frozen. See the final experiment for the actual command and commits.
 
 The official [requirements](https://forgehacks-december-2026.devpost.com/#requirements)
 allow a private repository shared with the designated organizer as an alternative
@@ -55,19 +54,16 @@ change repository visibility or grant access without team approval.
 ## Evaluation integration
 
 On every page load, the demo reads `demo-results.json` from the same directory.
-The committed pending marker is not a result. Replace it only with authorized
-final aggregates; the file must explicitly specify `ratingSource` as
-`"human-rated"` or `"ai-rated"`. No private labels, audio, or predictions in this
-file. Manual imports remain available and override the automatic load. Old
-manual JSON without that field is marked "Rating source unspecified"; it must
-not be used as the submission default. Serve the page with the HTTP command
-above so the local JSON can load.
+The bundled file is the exact final aggregate JSON from
+[Mattia's run](https://github.com/mattia321/let-me-finish/blob/main/docs/experiments/2026-12-26-1616-mattia-final-test.json),
+with `ratingSource: "ai-rated"`. Manual imports override the bundle and hide
+the run-specific summary cards. Old JSON without that field is marked "Rating
+source unspecified"; do not use it as the submission default. Serve using HTTP.
 
-Mattia’s final-test plan uses human ratings as the primary result if at least
-150 are available; otherwise the primary result is explicitly AI-rated. Any
-human subset and agreement are reported separately. AI missed 5 of 13 hard
-blocks in the earlier ear check, so the fallback cannot establish human ground
-truth. Only use the actual coverage and provenance from the final report.
+The decision allowed human ratings as the primary result if at least 150
+arrived. At the final AI run, no human had rated a test pause for us. Any
+subsequent human subset must be frozen and scored separately; show agreement
+and provenance, never silently mix sources.
 
 After the test set is frozen and the final run is complete, the evaluator can
 supply an authorised clip's precomputed output through **Load evaluated clip**.
@@ -122,30 +118,55 @@ the turn if P(finished) > 0.5; otherwise it ends after 3 s of silence. The
 fallback is swept from 1–5 s for the curve; fixed timeouts are swept from
 0.3–5 s. The final rule pins `smart-turn-v3.2-gpu.onnx` to SHA-256
 `ab8dc64b88713f90b571c15b714bd1330e6c883cad8763dacf65c9376dc539be`.
-Use the mean delay on human-labelled real endings, not the median.
+Use mean delay on the 57 AI-labelled real endings, not the median.
 See the [fixed rule](https://github.com/mattia321/let-me-finish/blob/main/docs/decisions/2026-12-26-1201-mattia-scoring-rule.md).
 
-The preliminary train/dev observations come from the [50-candidate ear check](https://github.com/mattia321/let-me-finish/blob/main/docs/experiments/2026-12-24-1743-mattia-ear-check.md), not the frozen test set. Of 28 judged blocks, the 0.7 s timer ended 20, and Smart Turn ended 2 once or 3 when polled repeatedly. One human checked AI-assisted labels, 34 non-blind; this is not a matched-delay result. The final evaluation should report the actual number of eligible labels and speakers, all blocks and silent blocks, genuine endings, reply delay, uncertainty, the scoring rule and model artifact revision or hash. Never import individual test scores before the labels are frozen.
+## Final held-out test — AI-rated
 
-A separate, automatically detected speaker-change analysis found 778 candidate
-endings across 78 podcast episodes. Smart Turn recognised 372/778 (48%,
-95% episode-resampled interval 44–52%) at 0.2 s. With the 3 s fallback, the
-calculated mean wait was 1.66 s, assuming nobody else speaks during the wait.
-These endings were not checked by human listeners; speaker changes can include
-interruptions. This is a secondary latency estimate, not the final labelled
-block benchmark or a matched-delay performance claim.
-[Experiment](https://github.com/mattia321/let-me-finish/blob/mattia/pause-finder/docs/experiments/2026-12-26-1342-mattia-reply-delay.md).
+[Final experiment](https://github.com/mattia321/let-me-finish/blob/main/docs/experiments/2026-12-26-1616-mattia-final-test.md)
+(commits 0b0a1e1, 383889b) and [label freeze](https://github.com/mattia321/let-me-finish/blob/main/docs/decisions/2026-12-26-1614-mattia-ai-labels-frozen.md):
+300 held-out pauses, 83 speakers; 298 scored, 2 unusable. 123 blocks
+(55 speakers), including 59 silent and 64 audible blocks, 118 natural pauses,
+57 real endings. Frozen label SHA-256
+`52b24c1bd658f33bec41eaa15b84126d6d6c846a3b4113ce2b37b76d1b16340f`.
+
+| Policy | Mean wait | AI-rated blocks ended (95% CI) |
+|---|---:|---|
+| Timer 0.7 s | 0.70 s | 74/123 = 60% [49, 70] |
+| Smart Turn as shipped | 1.33 s | 12/123 = 10% [5, 16] |
+| Timer at same wait | 1.33 s | 21/123 = 17% [10, 26] |
+
+Difference at equal wait: 7 percentage points [−2, +17], **no clear
+advantage**. Secondary latency estimate: 778 detected candidate endings
+across 78 podcast episodes, 372/778 recognised at 0.2 s, mean wait 1.66 s
+with fallback. At that delay both policies end 10% of AI-rated blocks
+(difference 0 points [−9, +9]). Speaker changes may include interruptions;
+neither estimate is human-verified. The equal-delay intervals exclude
+uncertainty in the delay estimate and assume no one else speaks during the wait.
+
+Silent blocks: 44/59 (75%) timer vs 2/59 (3%) Smart Turn; natural pauses:
+70/118 (59%) vs 16/118 (14%). There is no evidence blocks are
+disproportionately cut off compared with natural pauses in this sample.
+
+Two copies of the same AI agreed on 258/300 labels (86%); consistency is
+not correctness. No human rated test pauses for us in this run. AI missed
+5 of 13 hard blocks in the exploratory ear check. A post-hoc comparison with
+dataset annotators is only clip-level, not pause-level validation. Podcast
+speech differs from assistant commands; VAD misses some non-silent blocks.
+The fractions describe sampled pauses, not all requests. No new training,
+re-scoring or tuning on the frozen test. Shorter-limit comparisons in the
+report are exploratory; they are not confirmed improvements.
 
 ## Video plan
 
 See [VIDEO-SCRIPT.md](VIDEO-SCRIPT.md). Use a permission-cleared clip and measured
 endpoint decisions if available. Otherwise use a team-owned transparently labelled simulated
-pause and clearly separate the exploratory results. Do not claim a trained model
+pause and clearly separate the real AI-rated benchmark from the illustrated interaction. Do not claim a trained model
 or an evaluated live voice assistant.
 
 ## Before releasing
 
-Validate the uploaded JSON against the real experiment, obtain written audio
+The bundled JSON matches the final experiment. Obtain written audio
 permission, confirm the actual endpoint outputs, pinned model artifact and scoring rule with Mattia, verify
 Devpost requirements, and test the final page on the other team member's machine.
 The repo remains private until the team explicitly approves publication.
