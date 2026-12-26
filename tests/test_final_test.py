@@ -4,7 +4,7 @@ import pytest
 
 from lmf.demo_clip import decide, join, outcome
 from lmf.endings import changes
-from lmf.final_test import interval, report, smart_cuts, smart_delay, timer_cuts
+from lmf.final_test import agreement, interval, report, smart_cuts, smart_delay, timer_cuts
 
 
 def frame():
@@ -54,3 +54,18 @@ def test_demo_clip_decisions():
 def test_endings_need_two_people_with_real_turns():
     turns = [(0, 3, "a"), (3.2, 5, "a"), (6, 6.5, "b"), (7, 12, "a"), (13, 18, "b")]
     assert changes(turns) == [(12, 13)]      # "b" at 6 s is only a short "mm-hm"
+
+
+def test_headline_when_no_ending_is_missed():
+    d = frame()
+    d.loc[d.label == "real_ending", "p0.2"] = 0.9        # every limit now has the same delay, 0.2 s
+    d.loc[2, "dur"] = 1.8                                # ended by the 1 s limit, not by the shipped 3 s limit
+    _, demo = report(d)
+    assert [p["delay"] for p in demo["series"][1]["points"]] == [0.2]
+    assert demo["headline"]["rate"] == pytest.approx(1 / 3, abs=1e-3)
+
+
+def test_agreement_without_any_block():
+    a = pd.DataFrame(dict(id=["1", "2"], label=["natural_pause"] * 2))
+    assert "n/a" in agreement(a, a)[0]
+    assert "0 pauses" in agreement(a, a.assign(id=["3", "4"]))[0]

@@ -8,6 +8,7 @@ The rules are fixed in docs/decisions/2026-12-26-1201-mattia-scoring-rule.md. Ru
 """
 import hashlib
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -65,8 +66,11 @@ def show(d, x):
 def read(path, test):
     raw = Path(path).read_bytes()
     a = pd.read_csv(path)
-    if not {"id", "label"} <= set(a.columns) or a.id.duplicated().any() or not set(a.label) <= LABELS:
-        raise SystemExit(f"{path}: expected columns id,label, no double ids, only known labels")
+    if not {"id", "label"} <= set(a.columns):
+        raise SystemExit(f"{path}: expected columns id,label")
+    a = a.dropna(subset=["label"])
+    if a.id.duplicated().any() or not set(a.label) <= LABELS:
+        raise SystemExit(f"{path}: double ids or unknown labels")
     if test:
         ids = (INTERIM / "test_candidate_ids.txt").read_bytes()
         if hashlib.sha256(ids).hexdigest() != IDS_SHA:
@@ -97,10 +101,13 @@ def report(d):
            "|---|---|---|---|---|"]
     series = {"Silence timer": [], "Smart Turn v3.2": []}
 
-    def row(system, name, delay, cuts):
+    def row(system, name, delay, cuts, keep=False):
         out.append(f"| {name} | {delay:.2f} s | " + " | ".join(show(g, cuts(g)) for g in (blocks, silent, natural)) + " |")
         x = cuts(blocks)
         lo, hi = interval(blocks, x)
+        # The page needs one point per delay. If the model misses no ending, all limits have the same delay: show the shipped one.
+        if keep:
+            series[system] = [q for q in series[system] if q["delay"] != round(delay, 4)]
         if not any(q["delay"] == round(delay, 4) for q in series[system]):
             series[system].append(dict(delay=round(delay, 4), rate=round(x.mean(), 4), low=round(min(lo, x.mean()), 4),
                                        high=round(max(hi, x.mean()), 4)))
@@ -108,7 +115,7 @@ def report(d):
         row("Silence timer", f"Timer {t} s", t, lambda g, t=t: timer_cuts(g, t))
     for f in FALLBACKS:
         row("Smart Turn v3.2", f"Smart Turn, then {f} s" + (" (as shipped)" if f == SHIPPED else ""), smart_delay(ends, f),
-            lambda g, f=f: smart_cuts(g, f))
+            lambda g, f=f: smart_cuts(g, f), keep=f == SHIPPED)
     st, same = smart_cuts(blocks), smart_delay(ends)
     rec = (ends["p0.2"] > THRESHOLD).to_numpy(float)
     ever = (blocks[[c for c in MOMENTS if c in blocks]] > THRESHOLD).any(axis=1).to_numpy(float)
@@ -120,6 +127,8 @@ def report(d):
         out.append(f"{name}: {show(blocks, timer_cuts(blocks, t))}; minus Smart Turn as shipped: "
                    f"{100 * diff.mean():+.0f} points [{100 * lo:+.0f}, {100 * hi:+.0f}].")
     head = next(q for q in series["Smart Turn v3.2"] if q["delay"] == round(same, 4))
+    out += ["", f"The equal-delay interval does not include the uncertainty of the delay itself, which rests on {len(ends)} endings. "
+            "Delays assume that nobody else speaks while the system waits."]
     detail = f"{int(st.sum())} of {len(st)} blocks ended, {blocks.speaker.nunique()} speakers; mean delay on {len(ends)} endings"
     return out, dict(series=[dict(name=n, points=sorted(q, key=lambda v: v["delay"])) for n, q in series.items()],
                      headline=dict(system="Smart Turn v3.2", delay=head["delay"], rate=head["rate"], detail=detail))
@@ -128,8 +137,9 @@ def report(d):
 def agreement(a, b):
     m = a.merge(b, on="id", suffixes=("_1", "_2"))
     x, y = m.label_1.isin(BLOCK), m.label_2.isin(BLOCK)
-    return [f"Two people, {len(m)} pauses both rated: same label {(m.label_1 == m.label_2).sum()} (kappa "
-            f"{kappa(m.label_1, m.label_2):.2f}); block or not {(x == y).sum()} (kappa {kappa(x, y):.2f})."]
+    k = ["n/a" if v is None else f"{v:.2f}" for v in ((kappa(m.label_1, m.label_2), kappa(x, y)) if len(m) else (None, None))]
+    return [f"Two people, {len(m)} pauses both rated: same label {(m.label_1 == m.label_2).sum()} (kappa {k[0]}); "
+            f"block or not {(x == y).sum()} (kappa {k[1]})."]
 
 
 def main(mode, path, second=None):
@@ -144,16 +154,26 @@ def main(mode, path, second=None):
             raise SystemExit(f"write this hash into a file in docs/decisions first: {sha}")
         if out.exists():
             raise SystemExit(f"already scored once: {out}")
+    # Everything that can fail on the input comes before the slow part, and nothing is written until all of it is ready.
+    both = agreement(labels, read(second, test)[0]) if second else []
+    use = set(labels.label)
+    if not use & BLOCK or "real_ending" not in use:
+        raise SystemExit("needs at least one block and one real ending")
     d = pd.DataFrame(score(pauses(labels[labels.label != "unusable"], test).to_dict("records")))
     lines, demo = report(d)
-    if second:
-        lines += [""] + agreement(labels, read(second, test)[0])
+    lines += [""] + both
     demo = dict(split="held-out" if test else "REHEARSAL, NOT A RESULT",
                 source=f"python -m lmf.final_test, labels SHA-256 {sha[:16]}, intervals over speakers", **demo)
-    out.mkdir(parents=True, exist_ok=True)
-    d.to_csv(out / "scores.csv", index=False)
-    (out / "demo-results.json").write_text(json.dumps(demo, indent=1), encoding="utf-8")
-    (out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    demo = json.dumps(demo, indent=1)
+    tmp = out.with_name(out.name + "_unfinished")
+    for f in (out, tmp):
+        if f.exists():
+            shutil.rmtree(f)      # only a rehearsal or an unfinished run can exist here
+    tmp.mkdir(parents=True)
+    d.to_csv(tmp / "scores.csv", index=False)
+    (tmp / "demo-results.json").write_text(demo, encoding="utf-8")
+    (tmp / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    tmp.rename(out)
     print("\n".join(lines), f"\n\nwritten to {out}", sep="")
 
 

@@ -14,8 +14,8 @@
   pauses are shown next to it. `unusable` is left out.
 - **Reply delay:** *mean* wait on pauses labelled `real_ending`. The median would hide every ending Smart Turn misses.
 - **Fair comparison:** Smart Turn as shipped against a timer with the same mean delay, not only against 0.7 s.
-- **Intervals:** 95%, resampling speakers; if the exact binomial interval is wider, that one. The interval at equal delay does
-  not include the uncertainty of the delay itself.
+- **Intervals:** 95%, resampling speakers; if the exact binomial interval is wider, that one. For the
+  difference between two systems: speakers only. The interval at equal delay leaves out the uncertainty of the delay itself.
 - **Labels:** Lars's labels count. Mattia's separate labels only measure agreement. If fewer than 300 are done, we use those:
   the page shows the pauses in random order. We report how many.
 - **Once:** the label file's hash goes into a decision file, then `python -m lmf.final_test score` runs once. The script
