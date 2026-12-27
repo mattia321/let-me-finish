@@ -55,7 +55,8 @@ which nobody checked by ear. All numbers, including shorter time limits: [final 
    block **and** how long it waits after a real ending, and compare systems at the same delay.
 
 ## Try it
-The demo page replays the decisions of both systems on the same recording. It needs only Python:
+The demo page shows the final results and compares both systems side by side. Its built-in example is a scripted illustration,
+not model output; decisions measured on a real clip can be loaded. It needs only Python:
 
 ```
 python -m http.server 8000 --directory demo

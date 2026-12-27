@@ -8,7 +8,7 @@ Shared file. **Edit only your own rows**, pull right before and push right after
 ## Now
 | Person | Working on | Since | Blocked by |
 |---|---|---|---|
-| Mattia | Final test done (AI-rated), README final; waiting for recordings and human ratings | Dec 26 | Lars: recordings, demo PR |
+| Mattia | Code, final test, README and demo are on main; Devpost submission still open | Dec 27 | Judge access, video link and Devpost form need a human |
 | Lars | — | — | — |
 
 ## Ownership (one owner per area; to be agreed by both, then fill in)
